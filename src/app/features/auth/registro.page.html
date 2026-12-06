@@ -1,0 +1,106 @@
+<div class="auth">
+  <section class="auth__hero">
+    <div class="auth__marca"><app-logo-marca [tamano]="44" /> {{ app.nombre }}</div>
+    <p class="auth__frase">Tu negocio de fruta, <em>ordenado</em> desde el campo.</p>
+    <ul class="auth__puntos">
+      <li>Los datos de tu empresa y tu logo salen en cada reporte.</li>
+      <li>El RUC es opcional: puedes agregarlo después.</li>
+    </ul>
+  </section>
+
+  <section class="auth__panel">
+    <div class="card auth__card">
+      <h1 class="auth__titulo">Crear cuenta</h1>
+      <p class="auth__sub">Registra al administrador y los datos de la empresa.</p>
+
+      <form class="auth__form" [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+        <label class="campo">
+          <span>Tu nombre</span>
+          <input class="input" formControlName="nombre" autocomplete="name" />
+          @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+            <small class="campo__error">Ingresa tu nombre.</small>
+          }
+        </label>
+        <div class="dos-col">
+          <label class="campo">
+            <span>Correo</span>
+            <input class="input" type="email" formControlName="email" autocomplete="email" />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <small class="campo__error">Correo inválido.</small>
+            }
+          </label>
+          <label class="campo">
+            <span>Contraseña</span>
+            <input
+              class="input"
+              type="password"
+              formControlName="password"
+              autocomplete="new-password"
+            />
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+              <small class="campo__error"
+                >Mínimo 8 caracteres, con al menos una letra y un número.</small
+              >
+            }
+          </label>
+        </div>
+
+        <hr class="separador" />
+
+        <label class="campo">
+          <span>Nombre de la empresa</span>
+          <input class="input" formControlName="razonSocial" autocomplete="organization" />
+          @if (form.controls.razonSocial.touched && form.controls.razonSocial.invalid) {
+            <small class="campo__error">Ingresa el nombre de la empresa.</small>
+          }
+        </label>
+        <div class="dos-col">
+          <label class="campo">
+            <span>RUC (opcional)</span>
+            <input class="input" formControlName="ruc" inputmode="numeric" maxlength="11" />
+            @if (form.controls.ruc.touched && form.controls.ruc.invalid) {
+              <small class="campo__error"
+                >RUC inválido: 11 dígitos, empieza con 10 o 20 y el último dígito debe
+                cuadrar.</small
+              >
+            }
+          </label>
+          <label class="campo">
+            <span>Teléfono</span>
+            <input class="input" formControlName="telefono" inputmode="tel" autocomplete="tel" />
+            @if (form.controls.telefono.touched && form.controls.telefono.invalid) {
+              <small class="campo__error">Solo números (6 a 15).</small>
+            }
+          </label>
+        </div>
+        <div class="campo">
+          <span class="campo__etiqueta">Logo (opcional)</span>
+          <div class="logo-carga">
+            @if (logo(); as l) {
+              <img [src]="l" alt="Vista previa del logo" />
+            } @else {
+              <div class="logo-carga__vacio">Logo</div>
+            }
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              (change)="elegirLogo($event)"
+            />
+          </div>
+        </div>
+
+        <button class="btn btn--primario btn--bloque" type="submit" [disabled]="enviando()">
+          @if (enviando()) {
+            <span class="cargando"></span>
+          }
+          Crear cuenta
+        </button>
+      </form>
+
+      <div class="auth__o">o</div>
+      <app-google-button (token)="conGoogle($event)" />
+
+      <p class="auth__pie">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+    </div>
+  </section>
+</div>

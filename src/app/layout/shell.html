@@ -1,0 +1,115 @@
+<div class="layout" [class.layout--menu-abierto]="menuAbierto()">
+  <aside class="lateral" aria-label="Menú principal">
+    <div class="lateral__marca">
+      <app-logo-marca [tamano]="38" />
+      <div>
+        <div class="lateral__nombre">{{ app.nombre }}</div>
+        <div class="lateral__lema">{{ app.lema }}</div>
+      </div>
+    </div>
+
+    <nav class="lateral__nav">
+      @for (item of principales; track item.ruta) {
+        <ng-container [ngTemplateOutlet]="enlace" [ngTemplateOutletContext]="{ $implicit: item }" />
+      }
+
+      @for (grupo of grupos; track grupo.id) {
+        <button
+          type="button"
+          class="lateral__item lateral__seccion"
+          [attr.aria-expanded]="estaAbierto(grupo.id)"
+          [attr.aria-controls]="'menu-' + grupo.id"
+          (click)="alternarGrupo(grupo.id)"
+        >
+          <app-icono [nombre]="grupo.icono" />
+          <span>{{ grupo.titulo }}</span>
+          <svg
+            class="lateral__flecha"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        @if (estaAbierto(grupo.id)) {
+          <div class="lateral__sub" [id]="'menu-' + grupo.id">
+            @for (item of grupo.items; track item.ruta) {
+              <ng-container
+                [ngTemplateOutlet]="enlace"
+                [ngTemplateOutletContext]="{ $implicit: item }"
+              />
+            }
+          </div>
+        }
+      }
+
+      <div class="lateral__div"></div>
+      @for (item of secundarios; track item.ruta) {
+        <ng-container [ngTemplateOutlet]="enlace" [ngTemplateOutletContext]="{ $implicit: item }" />
+      }
+    </nav>
+
+    <ng-template #enlace let-item>
+      <a
+        class="lateral__item"
+        [routerLink]="item.ruta"
+        routerLinkActive="lateral__item--activo"
+        [routerLinkActiveOptions]="{ exact: item.exacto ?? false }"
+        (click)="cerrarMenu()"
+      >
+        <app-icono [nombre]="item.icono" [tamano]="17" />
+        <span>{{ item.etiqueta }}</span>
+      </a>
+    </ng-template>
+
+    <div class="lateral__pie">
+      <div class="empresa">
+        @if (empresaStore.empresa().logo; as logo) {
+          <img class="empresa__logo" [src]="logo" alt="Logo de la empresa" />
+        } @else {
+          <div class="empresa__logo empresa__logo--vacio">
+            {{ empresaStore.empresa().razonSocial.charAt(0) }}
+          </div>
+        }
+        <div class="empresa__datos">
+          <strong>{{ empresaStore.empresa().razonSocial }}</strong>
+          <span>{{ auth.usuario()?.nombre }}</span>
+        </div>
+      </div>
+      <button type="button" class="lateral__item lateral__salir" (click)="auth.cerrarSesion()">
+        <app-icono nombre="salir" />
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="velo" (click)="cerrarMenu()" aria-hidden="true"></div>
+
+  <div class="contenido">
+    <header class="barra-movil">
+      <button
+        type="button"
+        class="btn btn--secundario btn--icono"
+        (click)="alternarMenu()"
+        aria-label="Abrir menú"
+      >
+        <app-icono nombre="menu" />
+      </button>
+      <app-logo-marca [tamano]="28" />
+      <strong>{{ app.nombre }}</strong>
+    </header>
+    @if (modoDemo) {
+      <div class="demo">
+        Modo demo: los datos se guardan solo en este navegador hasta conectar el backend.
+      </div>
+    }
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+</div>

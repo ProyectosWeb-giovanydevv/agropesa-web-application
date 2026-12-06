@@ -1,0 +1,185 @@
+<div class="pagina">
+  <div class="pagina__cabecera">
+    <div>
+      <h1 class="pagina__titulo">Registrar compra</h1>
+      <p class="pagina__subtitulo">
+        Pesa la primera y la pasa del agricultor; los totales se calculan solos.
+      </p>
+    </div>
+    <a class="btn btn--secundario" routerLink="/compras"
+      ><app-icono nombre="lista" /> Ver compras</a
+    >
+  </div>
+
+  @if (registrada(); as compra) {
+    <div class="card exito">
+      <div class="exito__icono"><app-icono nombre="check" [tamano]="28" /></div>
+      <div class="exito__texto">
+        <h2>Compra {{ compra.codigo }} guardada</h2>
+        <p>
+          {{ compra.proveedorNombre }} · {{ compra.fechaHora | fechaHora }} ·
+          {{ resumen().kilos | kg }} · <strong>{{ resumen().total | soles }}</strong>
+        </p>
+      </div>
+      <div class="acciones">
+        <button type="button" class="btn btn--secundario" (click)="exportar('pdf')">
+          <app-icono nombre="pdf" /> Liquidación PDF
+        </button>
+        <button type="button" class="btn btn--secundario" (click)="exportar('excel')">
+          <app-icono nombre="excel" /> Excel
+        </button>
+        <button type="button" class="btn btn--primario" (click)="nuevaCompra()">
+          <app-icono nombre="mas" /> Nueva compra
+        </button>
+      </div>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="guardar()" novalidate class="compra">
+      <div class="compra__principal">
+        <div class="card">
+          <div class="card__titulo">Datos de la compra</div>
+          <div class="form-grid">
+            <label class="campo">
+              <span>Proveedor (agricultor)</span>
+              <select class="input" formControlName="proveedorId">
+                <option value="" disabled>{{ cargando() ? 'Cargando…' : 'Selecciona…' }}</option>
+                @for (p of proveedores(); track p.id) {
+                  <option [value]="p.id">{{ p.nombre }}</option>
+                }
+              </select>
+              @if (form.controls.proveedorId.touched && form.controls.proveedorId.invalid) {
+                <small class="campo__error">Elige un proveedor.</small>
+              }
+              @if (!cargando() && proveedores().length === 0) {
+                <small class="campo__ayuda"
+                  >No hay proveedores. <a routerLink="/proveedores">Registra uno</a>.</small
+                >
+              }
+            </label>
+            <label class="campo">
+              <span>Fecha y hora</span>
+              <input class="input" [value]="fechaHora() | fechaHora" readonly />
+              <small class="campo__ayuda">Se registra automáticamente.</small>
+            </label>
+          </div>
+          <p class="campo__ayuda precios-ayuda">
+            Primera y pasa tienen precios distintos: cada bloque trae el precio del día de la
+            pantalla <a routerLink="/precios">Precios</a> y puedes cambiarlo solo para esta compra.
+          </p>
+        </div>
+
+        <app-pesajes-editor
+          titulo="Primera"
+          tono="primera"
+          [filas]="form.controls.primera"
+          [envases]="envasesPrimera"
+          envasePorDefecto="CAJA"
+          [importe]="resumen().primera.importe"
+          [precio]="precios().primera"
+          etiquetaTotal="Total primera"
+        >
+          <label class="campo" precio>
+            <span>Precio de primera (S/ por kg)</span>
+            <input
+              class="input"
+              type="number"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+              formControlName="precioPrimera"
+            />
+          </label>
+        </app-pesajes-editor>
+        <app-pesajes-editor
+          titulo="Pasa (para fábrica)"
+          tono="fabrica"
+          [filas]="form.controls.fabrica"
+          envasePorDefecto="JABA"
+          [importe]="resumen().fabrica.importe"
+          [precio]="precios().fabrica"
+          etiquetaTotal="Total pasa"
+        >
+          <label class="campo" precio>
+            <span>Precio de pasa (S/ por kg)</span>
+            <input
+              class="input"
+              type="number"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+              formControlName="precioFabrica"
+            />
+          </label>
+        </app-pesajes-editor>
+
+        <div class="card">
+          <label class="campo">
+            <span>Observación (opcional)</span>
+            <textarea
+              class="input"
+              rows="2"
+              formControlName="observacion"
+              placeholder="Ej.: fruta con algo de humedad"
+            ></textarea>
+          </label>
+        </div>
+      </div>
+
+      <aside class="compra__resumen card">
+        <div class="card__titulo">Total a pagar</div>
+        <p class="texto-suave texto-sm resumen__ayuda">
+          Primera y pasa se pagan a precios distintos; aquí se suman los dos.
+        </p>
+        <dl class="resumen">
+          <div class="resumen__fila resumen__fila--primera">
+            <dt>
+              Primera
+              <span>{{ resumen().primera.kilos | kg }} × {{ precios().primera | soles }}</span>
+            </dt>
+            <dd>{{ resumen().primera.importe | soles }}</dd>
+          </div>
+          <div class="resumen__signo" aria-hidden="true">+</div>
+          <div class="resumen__fila resumen__fila--fabrica">
+            <dt>
+              Pasa
+              <span>{{ resumen().fabrica.kilos | kg }} × {{ precios().fabrica | soles }}</span>
+            </dt>
+            <dd>{{ resumen().fabrica.importe | soles }}</dd>
+          </div>
+        </dl>
+        <div class="resumen__total">
+          <span>= Total a pagar</span>
+          <strong class="total-grande">{{ resumen().total | soles }}</strong>
+        </div>
+        <div class="resumen__kilaje texto-sm">
+          <span>Kilaje total</span>
+          <span>{{ resumen().kilos | kg }} · {{ resumen().envases }} envases</span>
+        </div>
+        <button
+          type="submit"
+          class="btn btn--primario btn--bloque guardar"
+          [disabled]="guardando()"
+        >
+          @if (guardando()) {
+            <span class="cargando"></span>
+          }
+          Guardar compra
+        </button>
+      </aside>
+
+      <!-- En celular y tablet el resumen queda al final: esta barra deja el total siempre a la vista. -->
+      <div class="barra-total" aria-hidden="true">
+        <div>
+          <span class="texto-suave texto-sm"
+            >{{ resumen().primera.importe | soles }} +
+            {{ resumen().fabrica.importe | soles }} =</span
+          >
+          <strong class="barra-total__monto">{{ resumen().total | soles }}</strong>
+        </div>
+        <button type="submit" class="btn btn--primario" [disabled]="guardando()" tabindex="-1">
+          Guardar
+        </button>
+      </div>
+    </form>
+  }
+</div>

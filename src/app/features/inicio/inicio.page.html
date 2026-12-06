@@ -1,0 +1,158 @@
+<div class="pagina">
+  <section class="bienvenida">
+    <div>
+      <p class="bienvenida__fecha">{{ hoy }}</p>
+      <h1>Hola, {{ auth.usuario()?.nombre ?? 'bienvenido' }}</h1>
+      <p class="bienvenida__sub">Este es el resumen de tu negocio.</p>
+    </div>
+    <div class="precios">
+      @for (p of tarjetasPrecio(); track p.calidad) {
+        <a class="precio" [class]="'precio precio--' + p.calidad" routerLink="/precios">
+          <span class="precio__titulo">Precio {{ p.etiqueta }} hoy</span>
+          <span class="precio__valor"
+            >{{ p.actual !== null ? (p.actual | soles) : '—' }}<small>/kg</small></span
+          >
+          @if (p.variacion !== null) {
+            <span class="precio__var" [class.sube]="p.variacion > 0" [class.baja]="p.variacion < 0">
+              {{ p.variacion > 0 ? '▲' : p.variacion < 0 ? '▼' : '=' }} {{ abs(p.variacion) }} % vs.
+              anterior
+            </span>
+          } @else {
+            <span class="precio__var">Sin precio anterior</span>
+          }
+          @if (p.sparkline) {
+            <svg
+              class="precio__spark"
+              viewBox="0 0 100 30"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path [attr.d]="p.sparkline" />
+            </svg>
+          }
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="accesos">
+    @for (a of accesos; track a.ruta) {
+      <a class="acceso" [class]="'acceso acceso--' + a.tono" [routerLink]="a.ruta">
+        <span class="acceso__icono"><app-icono [nombre]="a.icono" [tamano]="22" /></span>
+        {{ a.texto }}
+      </a>
+    }
+  </section>
+
+  <h2 class="seccion">Este mes</h2>
+  <div class="grid grid--kpi">
+    <div class="kpi">
+      <span>Compras</span><strong>{{ kpis().gastado | soles }}</strong
+      ><small>{{ kpis().kgComprados | kg }} · {{ kpis().nCompras }} compras</small>
+    </div>
+    <div class="kpi kpi--amarillo">
+      <span>Ventas</span><strong>{{ kpis().cobrado | soles }}</strong
+      ><small>{{ kpis().kgVendidos | kg }} · {{ kpis().nVentas }} ventas</small>
+    </div>
+    <div
+      class="kpi"
+      [class.kpi--verde]="kpis().diferencia >= 0"
+      [class.kpi--rojo]="kpis().diferencia < 0"
+    >
+      <span>Ventas − compras</span><strong>{{ kpis().diferencia | soles }}</strong
+      ><small>Referencial, sin gastos de flete</small>
+    </div>
+    <a class="kpi kpi--naranja" routerLink="/fabrica"
+      ><span>Pasa en stock</span><strong>{{ stock()?.kilos ?? 0 | kg }}</strong
+      ><small>{{
+        stock()?.diasDesdePrimerRecojo !== null && stock()?.diasDesdePrimerRecojo !== undefined
+          ? 'Primer recojo hace ' + stock()?.diasDesdePrimerRecojo + ' días'
+          : 'Sin pasa pendiente'
+      }}</small></a
+    >
+  </div>
+
+  <div class="grid grid--2" style="margin-top: 16px">
+    <div class="card">
+      <div class="card__titulo">Últimos 7 días</div>
+      <div class="leyenda">
+        <span><i [style.background]="color.compras"></i>Compras (S/)</span>
+        <span><i [style.background]="color.ventas"></i>Ventas (S/)</span>
+      </div>
+      @if (semanaVacia()) {
+        <div class="vacio">Sin movimientos esta semana.</div>
+      } @else {
+        <div class="semana" role="img" aria-label="Compras y ventas en soles de los últimos 7 días">
+          @for (d of semana(); track d.etiqueta; let i = $index) {
+            <div class="dia" (pointerenter)="diaHover.set(i)" (pointerleave)="diaHover.set(null)">
+              @if (diaHover() === i) {
+                <div class="dia__tip">
+                  <strong>{{ d.etiqueta }}</strong><span>Compras: {{ d.compras | soles }}</span
+                  ><span>Ventas: {{ d.ventas | soles }}</span>
+                </div>
+              }
+              <div class="dia__barras">
+                <div
+                  class="dia__barra"
+                  [style.height.%]="d.altoCompras"
+                  [style.background]="color.compras"
+                ></div>
+                <div
+                  class="dia__barra"
+                  [style.height.%]="d.altoVentas"
+                  [style.background]="color.ventas"
+                ></div>
+              </div>
+              <span class="dia__eti">{{ d.etiqueta }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="grid">
+      <div class="card ultimo">
+        <div class="card__titulo">
+          Última compra <a class="btn btn--secundario btn--sm" routerLink="/compras">Ver todas</a>
+        </div>
+        @if (ultimaCompra(); as c) {
+          <div class="ultimo__fila">
+            <strong>{{ c.proveedorNombre }}</strong><span class="badge badge--morado">{{
+              c.codigo
+            }}</span>
+          </div>
+          <div class="texto-suave texto-sm">
+            {{ c.fechaHora | fechaHora }} · {{ c.pesajes.length }} pesas
+          </div>
+          <div class="ultimo__fila">
+            <span
+              >{{ resumen(c).primera.kilos | kg }} primera ·
+              {{ resumen(c).fabrica.kilos | kg }} pasa</span
+            ><strong>{{ resumen(c).total | soles }}</strong>
+          </div>
+        } @else {
+          <div class="vacio">{{ cargando() ? 'Cargando…' : 'Aún no registras compras.' }}</div>
+        }
+      </div>
+      <div class="card ultimo">
+        <div class="card__titulo">
+          Última venta <a class="btn btn--secundario btn--sm" routerLink="/ventas">Ver todas</a>
+        </div>
+        @if (ultimaVenta(); as v) {
+          <div class="ultimo__fila">
+            <strong>{{ v.compradorNombre }}</strong><span class="badge badge--morado">{{
+              v.codigo
+            }}</span>
+          </div>
+          <div class="texto-suave texto-sm">{{ v.fechaHora | fechaHora }}</div>
+          <div class="ultimo__fila">
+            <span>{{ v.kilos | kg }} × {{ v.precioKg | soles }}</span
+            ><strong>{{ v.total | soles }}</strong>
+          </div>
+        } @else {
+          <div class="vacio">{{ cargando() ? 'Cargando…' : 'Aún no registras ventas.' }}</div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

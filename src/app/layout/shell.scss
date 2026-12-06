@@ -1,0 +1,215 @@
+:host {
+  display: block;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 264px 1fr;
+  min-height: 100vh;
+}
+.lateral {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(
+    180deg,
+    var(--morado-900) 0%,
+    var(--morado-800) 55%,
+    var(--morado-700) 100%
+  );
+  color: #f3ecf8;
+  padding: 18px 14px;
+}
+.lateral__marca {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 8px 18px;
+}
+.lateral__nombre {
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.lateral__lema {
+  font-size: 11px;
+  color: #cbb7da;
+  line-height: 1.3;
+}
+.lateral__nav {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  align-content: start;
+}
+.lateral__seccion {
+  font-weight: 700;
+  color: #fff;
+  margin-top: 6px;
+}
+.lateral__seccion[aria-expanded='true'] .lateral__flecha {
+  transform: rotate(180deg);
+}
+.lateral__flecha {
+  margin-left: auto;
+  transition: transform 0.15s;
+  opacity: 0.8;
+}
+.lateral__sub {
+  display: grid;
+  gap: 2px;
+  padding-left: 14px;
+  margin: 2px 0 4px 10px;
+  border-left: 1px solid rgb(255 255 255 / 15%);
+  animation: abrir 0.15s ease-out;
+}
+.lateral__sub .lateral__item {
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.lateral__div {
+  height: 1px;
+  background: rgb(255 255 255 / 12%);
+  margin: 12px 4px;
+}
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.lateral__grupo {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--amarillo-400);
+  margin: 16px 10px 6px;
+  font-weight: 700;
+}
+.lateral__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #e7dcef;
+  text-decoration: none;
+  font-weight: 500;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+.lateral__item:hover {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+.lateral__item--activo {
+  background: var(--amarillo-500);
+  color: var(--morado-900);
+  font-weight: 700;
+}
+.lateral__item--activo:hover {
+  background: var(--amarillo-400);
+  color: var(--morado-900);
+}
+.lateral__pie {
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  padding-top: 12px;
+  margin-top: 12px;
+  display: grid;
+  gap: 6px;
+}
+.empresa {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px;
+}
+.empresa__logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: #fff;
+  flex-shrink: 0;
+}
+.empresa__logo--vacio {
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: var(--morado-800);
+  background: var(--amarillo-400);
+}
+.empresa__datos {
+  display: grid;
+  min-width: 0;
+  font-size: 13px;
+}
+.empresa__datos strong,
+.empresa__datos span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.empresa__datos span {
+  color: #cbb7da;
+}
+.contenido {
+  min-width: 0;
+}
+.barra-movil {
+  display: none;
+}
+.velo {
+  display: none;
+}
+.demo {
+  background: var(--amarillo-100);
+  color: #6b5000;
+  font-size: 13px;
+  padding: 8px 16px;
+  text-align: center;
+  border-bottom: 1px solid #f3df9b;
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lateral {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 280px;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+  .layout--menu-abierto .lateral {
+    transform: none;
+  }
+  .layout--menu-abierto .velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgb(42 15 61 / 40%);
+    z-index: 40;
+  }
+  .barra-movil {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #fff;
+    border-bottom: 1px solid var(--gris-200);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    color: var(--morado-800);
+  }
+}

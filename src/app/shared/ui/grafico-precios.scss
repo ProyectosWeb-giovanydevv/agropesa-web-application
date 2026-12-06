@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+.leyenda {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--gris-700);
+  margin-bottom: 8px;
+}
+.leyenda span,
+.tooltip div {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.leyenda i,
+.tooltip i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.grafico {
+  position: relative;
+}
+svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: pan-y;
+}
+.grid {
+  stroke: var(--gris-200);
+  stroke-width: 1;
+}
+.eje {
+  fill: var(--gris-500);
+  font-size: 12px;
+}
+.linea {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.punto {
+  stroke: #fff;
+  stroke-width: 2;
+}
+.etiqueta {
+  fill: var(--gris-700);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cursor {
+  stroke: var(--gris-500);
+  stroke-dasharray: 3 3;
+}
+.tooltip {
+  position: absolute;
+  top: 8px;
+  transform: translateX(12px);
+  background: var(--blanco);
+  border: 1px solid var(--gris-200);
+  box-shadow: var(--sombra-2);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  pointer-events: none;
+  display: grid;
+  gap: 4px;
+  white-space: nowrap;
+  color: var(--gris-900);
+}
+.tooltip--izq {
+  transform: translateX(calc(-100% - 12px));
+}

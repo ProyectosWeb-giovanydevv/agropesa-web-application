@@ -1,0 +1,126 @@
+<div class="pagina">
+  <div class="pagina__cabecera">
+    <div>
+      <h1 class="pagina__titulo">Precios de compra</h1>
+      <p class="pagina__subtitulo">
+        Precio por kilo que se paga al agricultor. Se usa por defecto al registrar una compra.
+      </p>
+    </div>
+  </div>
+
+  <div class="vigentes">
+    @for (v of vigentes(); track v.calidad) {
+      <div class="vigente" [class]="'vigente vigente--' + v.calidad">
+        <div class="texto-sm texto-suave">Precio vigente · {{ v.etiqueta }}</div>
+        <div class="vigente__valor">
+          {{ v.actual ? (v.actual.precioKg | soles) : '—' }} <small class="texto-sm">/kg</small>
+        </div>
+        @if (v.cambio > 0) {
+          <span class="tendencia sube">▲ Subió {{ v.cambio | soles }} ({{ v.pct }} %)</span>
+        }
+        @if (v.cambio < 0) {
+          <span class="tendencia baja">▼ Bajó {{ -v.cambio | soles }} ({{ -v.pct }} %)</span>
+        }
+        @if (v.actual) {
+          <div class="texto-sm texto-suave">Desde {{ v.actual.vigenteDesde }}</div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="grid grid--2" style="margin-top: 16px">
+    <div class="card">
+      <div class="card__titulo">Evolución del precio</div>
+      <app-grafico-precios [series]="series()" />
+    </div>
+
+    <form class="card" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <div class="card__titulo">{{ editando() ? 'Editar precio' : 'Nuevo precio' }}</div>
+      <div class="form-grid">
+        <label class="campo">
+          <span>Calidad</span>
+          <select class="input" formControlName="calidad">
+            @for (c of calidades; track c.valor) {
+              <option [value]="c.valor">{{ c.etiqueta }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Precio por kg (S/)</span>
+          <input
+            class="input"
+            type="number"
+            min="0"
+            step="0.01"
+            inputmode="decimal"
+            formControlName="precioKg"
+          />
+          @if (form.controls.precioKg.touched && form.controls.precioKg.invalid) {
+            <small class="campo__error">Mayor a 0.</small>
+          }
+        </label>
+        <label class="campo">
+          <span>Vigente desde</span>
+          <input class="input" type="date" formControlName="vigenteDesde" />
+        </label>
+        <label class="campo">
+          <span>Nota (opcional)</span>
+          <input class="input" formControlName="nota" placeholder="Ej.: subió por poca oferta" />
+        </label>
+      </div>
+      <div class="acciones" style="margin-top: 16px">
+        <button class="btn btn--primario" type="submit" [disabled]="guardando()">
+          {{ editando() ? 'Guardar cambios' : 'Registrar precio' }}
+        </button>
+        @if (editando()) {
+          <button class="btn btn--secundario" type="button" (click)="cancelar()">Cancelar</button>
+        }
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card__titulo">Historial</div>
+    @if (historial().length === 0) {
+      <div class="vacio">Sin precios registrados.</div>
+    } @else {
+      <div class="tabla-wrap">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Vigente desde</th>
+              <th>Calidad</th>
+              <th class="num">Precio / kg</th>
+              <th>Nota</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of historial(); track p.id) {
+              <tr>
+                <td>{{ p.vigenteDesde }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.badge--primera]="p.calidad === 'PRIMERA'"
+                    [class.badge--fabrica]="p.calidad === 'FABRICA'"
+                    >{{ p.calidad | calidad }}</span
+                  >
+                </td>
+                <td class="num">
+                  <strong>{{ p.precioKg | soles }}</strong>
+                </td>
+                <td class="texto-suave">{{ p.nota }}</td>
+                <td class="num">
+                  <button type="button" class="btn btn--secundario btn--sm" (click)="editar(p)">
+                    <app-icono nombre="editar" [tamano]="14" /> Editar
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

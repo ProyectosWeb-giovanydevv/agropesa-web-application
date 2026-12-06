@@ -1,0 +1,147 @@
+.compra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+.compra__principal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.compra__principal .card + .card {
+  margin-top: 0;
+}
+.compra__resumen {
+  position: sticky;
+  top: 16px;
+}
+.precios-ayuda {
+  margin: 12px 0 0;
+}
+.resumen {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.resumen__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--gris-100);
+}
+.resumen__ayuda {
+  margin: -4px 0 12px;
+}
+.resumen__signo {
+  text-align: center;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--gris-500);
+}
+.resumen__total {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--gris-200);
+}
+.resumen__total span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gris-700);
+}
+.resumen__kilaje {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--gris-500);
+}
+.resumen__fila--primera {
+  background: var(--amarillo-100);
+}
+.resumen__fila--fabrica {
+  background: var(--naranja-100);
+}
+.resumen dt {
+  font-weight: 700;
+  display: grid;
+}
+.resumen dt span {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--gris-500);
+}
+.resumen dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 800;
+  font-size: 16px;
+  align-self: center;
+  font-variant-numeric: tabular-nums;
+}
+.guardar {
+  margin-top: 16px;
+}
+.exito {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  border-left: 6px solid var(--verde-600);
+}
+.exito__icono {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--verde-100);
+  color: var(--verde-700);
+}
+.exito__texto {
+  flex: 1;
+  min-width: 220px;
+}
+.exito__texto p {
+  margin: 4px 0 0;
+  color: var(--gris-700);
+}
+.barra-total {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .compra {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .barra-total {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 -4px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--blanco, #fff);
+    border: 1px solid var(--gris-200);
+    box-shadow: 0 -6px 18px rgb(0 0 0 / 8%);
+  }
+  .barra-total > div {
+    display: grid;
+  }
+  .barra-total__monto {
+    font-size: 22px;
+    color: var(--morado-700);
+    font-variant-numeric: tabular-nums;
+  }
+  .compra__resumen {
+    position: static;
+  }
+}

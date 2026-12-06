@@ -1,0 +1,117 @@
+<section class="pesajes" [class]="'pesajes pesajes--' + tono()">
+  <header class="pesajes__cabecera">
+    <h3>{{ titulo() }}</h3>
+    <div class="pesajes__resumen">
+      <span
+        ><strong>{{ pesasLlenas() }}</strong> pesas</span
+      >
+      <span
+        ><strong>{{ cantidad() }}</strong> envases</span
+      >
+      <span class="pesajes__kg">{{ kilos() | kg }}</span>
+    </div>
+  </header>
+
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Pesa</th>
+          <th>Envase</th>
+          <th class="num">
+            <span class="solo-ancho">Cant. envases</span><span class="solo-angosto">Cant.</span>
+          </th>
+          <th class="num">Kilos</th>
+          <th><span class="sr">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of filas().controls; track fila; let i = $index) {
+          <tr [formGroup]="fila">
+            <td>
+              <span class="pesajes__n">{{ i + 1 }}</span>
+            </td>
+            <td>
+              <select
+                class="input input--sm"
+                formControlName="envase"
+                [attr.aria-label]="'Envase pesa ' + (i + 1)"
+              >
+                @for (e of envases(); track e.valor) {
+                  <option [value]="e.valor">{{ e.etiqueta }}</option>
+                }
+              </select>
+            </td>
+            <td class="num">
+              <input
+                class="input input--sm num"
+                type="number"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                formControlName="cantidadEnvases"
+                placeholder="0"
+                [attr.aria-label]="'Envases pesa ' + (i + 1)"
+              />
+            </td>
+            <td class="num">
+              <input
+                class="input input--sm num"
+                type="number"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                formControlName="kilos"
+                placeholder="0.00"
+                [attr.aria-label]="'Kilos pesa ' + (i + 1)"
+              />
+            </td>
+            <td class="num">
+              <button
+                type="button"
+                class="btn btn--secundario btn--icono btn--sm"
+                (click)="quitar(i)"
+                [attr.aria-label]="'Quitar pesa ' + (i + 1)"
+              >
+                <app-icono nombre="cerrar" [tamano]="14" />
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">Total</td>
+          <td class="num">{{ cantidad() }}</td>
+          <td class="num">{{ kilos() | kg }}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="campo__ayuda">Al llenar la última pesa aparece una nueva automáticamente.</p>
+
+  @if (importe() !== null) {
+    <div class="pesajes__calculo">
+      <div class="pesajes__precio">
+        <ng-content select="[precio]" />
+      </div>
+      <div class="operacion" aria-live="polite">
+        <div class="operacion__termino">
+          <span class="operacion__etiqueta">Kilos pesados</span>
+          <span class="operacion__valor">{{ kilos() | kg }}</span>
+        </div>
+        <span class="operacion__signo" aria-hidden="true">×</span>
+        <div class="operacion__termino">
+          <span class="operacion__etiqueta">Precio por kg</span>
+          <span class="operacion__valor">{{ precio() ?? 0 | soles }}</span>
+        </div>
+        <span class="operacion__signo" aria-hidden="true">=</span>
+        <div class="operacion__termino operacion__termino--total">
+          <span class="operacion__etiqueta">{{ etiquetaTotal() }}</span>
+          <span class="operacion__valor">{{ importe() | soles }}</span>
+        </div>
+      </div>
+    </div>
+  }
+</section>

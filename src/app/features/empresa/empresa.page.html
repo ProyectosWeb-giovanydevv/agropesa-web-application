@@ -1,0 +1,66 @@
+<div class="pagina">
+  <div class="pagina__cabecera">
+    <div>
+      <h1 class="pagina__titulo">Mi empresa</h1>
+      <p class="pagina__subtitulo">
+        Estos datos y el logo aparecen en la cabecera de cada PDF y Excel.
+      </p>
+    </div>
+  </div>
+  <form class="card" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="campo" style="margin-bottom: 16px">
+      <span class="campo__etiqueta">Logo</span>
+      <div class="logo">
+        @if (logo(); as l) {
+          <img [src]="l" alt="Logo de la empresa" />
+        } @else {
+          <div class="logo__vacio">Sin logo</div>
+        }
+        <div class="acciones">
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            (change)="elegirLogo($event)"
+          />
+          @if (logo()) {
+            <button type="button" class="btn btn--secundario btn--sm" (click)="logo.set(null)">
+              Quitar logo
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="form-grid">
+      <label class="campo">
+        <span>Nombre de la empresa</span>
+        <input class="input" formControlName="razonSocial" />
+        @if (form.controls.razonSocial.touched && form.controls.razonSocial.invalid) {
+          <small class="campo__error">Obligatorio.</small>
+        }
+      </label>
+      <label class="campo">
+        <span>RUC (opcional)</span>
+        <input class="input" formControlName="ruc" inputmode="numeric" maxlength="11" />
+        @if (form.controls.ruc.touched && form.controls.ruc.invalid) {
+          <small class="campo__error"
+            >RUC inválido: 11 dígitos, empieza con 10 o 20 y el último dígito debe cuadrar.</small
+          >
+        }
+      </label>
+      <label class="campo">
+        <span>Teléfono</span>
+        <input class="input" formControlName="telefono" inputmode="tel" />
+        @if (form.controls.telefono.touched && form.controls.telefono.invalid) {
+          <small class="campo__error">Solo números.</small>
+        }
+      </label>
+      <label class="campo">
+        <span>Dirección</span>
+        <input class="input" formControlName="direccion" />
+      </label>
+    </div>
+    <div class="acciones" style="margin-top: 16px">
+      <button type="submit" class="btn btn--primario" [disabled]="guardando()">Guardar</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,71 @@
+@if (vacio()) {
+  <div class="vacio">
+    <strong>Aún no hay precios</strong>Registra el primer precio para ver cómo sube y baja.
+  </div>
+} @else {
+  <div class="leyenda" aria-hidden="true">
+    @for (s of series(); track s.nombre) {
+      <span><i [style.background]="s.color"></i>{{ s.nombre }}</span>
+    }
+  </div>
+  <div class="grafico">
+    <svg
+      #svg
+      [attr.viewBox]="'0 0 ' + W + ' ' + H"
+      role="img"
+      aria-label="Evolución del precio de compra por kilo"
+      (pointermove)="mover($event, svg)"
+      (pointerleave)="hover.set(null)"
+    >
+      @for (t of ticksY(); track t.y) {
+        <line
+          class="grid"
+          [attr.x1]="M.izquierda"
+          [attr.x2]="W - M.derecha"
+          [attr.y1]="t.y"
+          [attr.y2]="t.y"
+        />
+        <text class="eje" [attr.x]="M.izquierda - 8" [attr.y]="t.y + 4" text-anchor="end">
+          {{ t.texto }}
+        </text>
+      }
+      @for (t of ticksX(); track t.x) {
+        <text class="eje" [attr.x]="t.x" [attr.y]="H - 8" text-anchor="middle">{{ t.texto }}</text>
+      }
+      @for (e of escalones(); track e.serie.nombre) {
+        <path class="linea" [attr.d]="e.ruta" [attr.stroke]="e.serie.color" />
+        @for (m of e.marcas; track m.fecha) {
+          <circle
+            class="punto"
+            [attr.cx]="m.x"
+            [attr.cy]="m.y"
+            r="4.5"
+            [attr.fill]="e.serie.color"
+          />
+        }
+        <text class="etiqueta" [attr.x]="W - M.derecha + 8" [attr.y]="e.etiquetaY + 4">
+          {{ e.serie.nombre }}
+        </text>
+      }
+      @if (tooltip(); as t) {
+        <line
+          class="cursor"
+          [attr.x1]="t.x"
+          [attr.x2]="t.x"
+          [attr.y1]="M.arriba"
+          [attr.y2]="H - M.abajo"
+        />
+      }
+    </svg>
+    @if (tooltip(); as t) {
+      <div class="tooltip" [style.left.%]="(t.x / W) * 100" [class.tooltip--izq]="t.izquierda">
+        <strong>{{ t.fecha }}</strong>
+        @for (v of t.valores; track v.nombre) {
+          <div>
+            <i [style.background]="v.color"></i>{{ v.nombre }}: <b>{{ v.valor }}</b> /kg
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

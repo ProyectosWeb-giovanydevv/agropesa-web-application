@@ -1,0 +1,13 @@
+# Levanta solo el frontend. Para el sistema completo (frontend + backend + PostgreSQL)
+# usa el docker-compose del backend o agrega aquí el servicio "backend".
+services:
+  frontend:
+    build: .
+    image: agropesa-frontend:1.0.0
+    ports:
+      - "4200:80"
+    environment:
+      BACKEND_URL: ${BACKEND_URL:-http://host.docker.internal:8080}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
