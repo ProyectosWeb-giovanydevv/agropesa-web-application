@@ -12,7 +12,7 @@ COPY . .
 RUN npm test && npm run build
 
 # ---------- Stage 2: serve with Nginx ----------
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.31-alpine AS runtime
 
 # Template: BACKEND_URL is substituted when the container starts (envsubst from the official image)
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
