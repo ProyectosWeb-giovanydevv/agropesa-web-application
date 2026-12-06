@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build-test:
-    name: Lint, pruebas y compilación
+    name: Lint, tests and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,22 +21,22 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Lint (ESLint + reglas de Angular y accesibilidad)
+      - name: Lint (ESLint + Angular and accessibility rules)
         run: npm run lint
-      - name: Formato (Prettier)
+      - name: Format (Prettier)
         run: npm run format:check
-      - name: Pruebas unitarias
+      - name: Unit tests
         run: npm test
-      - name: Compilación de producción
+      - name: Production build
         run: npm run build
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
-          path: dist/maracuya-web/browser
+          path: dist/agropesa-web/browser
           retention-days: 7
 
   docker:
-    name: Imagen Docker
+    name: Docker image
     needs: build-test
     runs-on: ubuntu-latest
     if: github.event_name == 'push'

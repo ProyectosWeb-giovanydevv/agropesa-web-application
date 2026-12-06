@@ -4,23 +4,23 @@ server {
   root /usr/share/nginx/html;
   index index.html;
 
-  # Compresión
+  # Compression
   gzip on;
   gzip_types text/plain text/css application/javascript application/json image/svg+xml;
   gzip_min_length 1024;
 
-  # Cabeceras de seguridad básicas
+  # Basic security headers
   add_header X-Content-Type-Options nosniff always;
   add_header X-Frame-Options DENY always;
   add_header Referrer-Policy strict-origin-when-cross-origin always;
 
-  # Verificación de salud del contenedor
+  # Container health check
   location = /healthz {
     access_log off;
     return 200 'ok';
   }
 
-  # API: se reenvía al backend Spring Boot (mismo origen, sin CORS)
+  # API: forwarded to the Spring Boot backend (same origin, no CORS)
   location /api/ {
     proxy_pass ${BACKEND_URL}/api/;
     proxy_set_header Host $host;
@@ -30,14 +30,14 @@ server {
     client_max_body_size 5m;
   }
 
-  # Archivos con hash: caché larga
+  # Hashed files: long-term cache
   location ~* \.(?:js|css|woff2?|png|jpg|svg|ico)$ {
     expires 1y;
     add_header Cache-Control "public, immutable";
     try_files $uri =404;
   }
 
-  # SPA: cualquier ruta del router de Angular vuelve a index.html
+  # SPA: any Angular router path falls back to index.html
   location / {
     add_header Cache-Control "no-cache";
     try_files $uri $uri/ /index.html;
