@@ -1,39 +1,42 @@
 import { Injectable, signal } from '@angular/core';
-import { aAppError } from '../http/api-error';
+import { toAppError } from '../http/api-error';
 
-export type TipoToast = 'exito' | 'error' | 'info';
+/** Visual style of a toast notification. */
+export type ToastType = 'success' | 'error' | 'info';
 
+/** A short notification shown to the user. */
 export interface Toast {
   readonly id: number;
-  readonly tipo: TipoToast;
-  readonly mensaje: string;
+  readonly type: ToastType;
+  readonly message: string;
 }
 
+/** Shows short success, error and info notifications that disappear on their own. */
 @Injectable({ providedIn: 'root' })
 export class ToastService {
-  private siguienteId = 1;
+  private nextId = 1;
   private readonly _toasts = signal<readonly Toast[]>([]);
   readonly toasts = this._toasts.asReadonly();
 
-  exito(mensaje: string): void {
-    this.mostrar('exito', mensaje);
+  success(message: string): void {
+    this.show('success', message);
   }
 
-  info(mensaje: string): void {
-    this.mostrar('info', mensaje);
+  info(message: string): void {
+    this.show('info', message);
   }
 
   error(error: unknown): void {
-    this.mostrar('error', aAppError(error).message, 6000);
+    this.show('error', toAppError(error).message, 6000);
   }
 
-  cerrar(id: number): void {
-    this._toasts.update((lista) => lista.filter((t) => t.id !== id));
+  close(id: number): void {
+    this._toasts.update((list) => list.filter((t) => t.id !== id));
   }
 
-  private mostrar(tipo: TipoToast, mensaje: string, ms = 3500): void {
-    const id = this.siguienteId++;
-    this._toasts.update((lista) => [...lista, { id, tipo, mensaje }]);
-    setTimeout(() => this.cerrar(id), ms);
+  private show(type: ToastType, message: string, ms = 3500): void {
+    const id = this.nextId++;
+    this._toasts.update((list) => [...list, { id, type, message }]);
+    setTimeout(() => this.close(id), ms);
   }
 }

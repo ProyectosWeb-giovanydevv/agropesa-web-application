@@ -1,5 +1,5 @@
-# Levanta solo el frontend. Para el sistema completo (frontend + backend + PostgreSQL)
-# usa el docker-compose del backend o agrega aquí el servicio "backend".
+# Starts the frontend only. For the full system (frontend + backend + PostgreSQL)
+# use the backend docker-compose file or add a "backend" service here.
 services:
   frontend:
     build: .

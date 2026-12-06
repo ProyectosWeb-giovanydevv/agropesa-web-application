@@ -1,0 +1,66 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Mi empresa</h1>
+      <p class="page__subtitle">
+        Estos datos y el logo aparecen en la cabecera de cada PDF y Excel.
+      </p>
+    </div>
+  </div>
+  <form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field" style="margin-bottom: 16px">
+      <span class="field__label">Logo</span>
+      <div class="logo">
+        @if (logo(); as l) {
+          <img [src]="l" alt="Logo de la empresa" />
+        } @else {
+          <div class="logo__empty">Sin logo</div>
+        }
+        <div class="actions">
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            (change)="chooseLogo($event)"
+          />
+          @if (logo()) {
+            <button type="button" class="btn btn--secondary btn--sm" (click)="logo.set(null)">
+              Quitar logo
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="form-grid">
+      <label class="field">
+        <span>Nombre de la empresa</span>
+        <input class="input" formControlName="legalName" />
+        @if (form.controls.legalName.touched && form.controls.legalName.invalid) {
+          <small class="field__error">Obligatorio.</small>
+        }
+      </label>
+      <label class="field">
+        <span>RUC (opcional)</span>
+        <input class="input" formControlName="ruc" inputmode="numeric" maxlength="11" />
+        @if (form.controls.ruc.touched && form.controls.ruc.invalid) {
+          <small class="field__error"
+            >RUC inválido: 11 dígitos, empieza con 10 o 20 y el último dígito debe cuadrar.</small
+          >
+        }
+      </label>
+      <label class="field">
+        <span>Teléfono</span>
+        <input class="input" formControlName="phone" inputmode="tel" />
+        @if (form.controls.phone.touched && form.controls.phone.invalid) {
+          <small class="field__error">Solo números.</small>
+        }
+      </label>
+      <label class="field">
+        <span>Dirección</span>
+        <input class="input" formControlName="address" />
+      </label>
+    </div>
+    <div class="actions" style="margin-top: 16px">
+      <button type="submit" class="btn btn--primary" [disabled]="saving()">Guardar</button>
+    </div>
+  </form>
+</div>

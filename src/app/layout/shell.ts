@@ -5,88 +5,89 @@ import { filter } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import { APP_INFO } from '../core/app-info';
 import { AuthStore } from '../core/auth/auth.store';
-import { EmpresaStore } from '../core/empresa/empresa.store';
+import { CompanyStore } from '../core/company/company.store';
 import { environment } from '../../environments/environment';
-import { Icono, NombreIcono } from '../shared/ui/icono';
-import { LogoMarca } from '../shared/ui/logo-marca';
+import { Icon, IconName } from '../shared/ui/icon';
+import { BrandLogo } from '../shared/ui/brand-logo';
 
-interface ItemMenu {
-  readonly ruta: string;
-  readonly etiqueta: string;
-  readonly icono: NombreIcono;
-  readonly exacto?: boolean;
+interface MenuItem {
+  readonly route: string;
+  readonly label: string;
+  readonly icon: IconName;
+  readonly exact?: boolean;
 }
 
-interface GrupoMenu {
+interface MenuGroup {
   readonly id: string;
-  readonly titulo: string;
-  readonly icono: NombreIcono;
-  readonly items: readonly ItemMenu[];
+  readonly title: string;
+  readonly icon: IconName;
+  readonly items: readonly MenuItem[];
 }
 
+/** Authenticated layout: collapsible sidebar navigation plus the routed content. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, Icono, LogoMarca],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, Icon, BrandLogo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
 export class Shell implements OnInit {
   protected readonly auth = inject(AuthStore);
-  protected readonly empresaStore = inject(EmpresaStore);
+  protected readonly companyStore = inject(CompanyStore);
   protected readonly app = APP_INFO;
-  protected readonly modoDemo = environment.useMock;
-  protected readonly menuAbierto = signal(false);
+  protected readonly demoMode = environment.useMock;
+  protected readonly menuOpen = signal(false);
 
-  protected readonly principales: readonly ItemMenu[] = [
-    { ruta: '/inicio', etiqueta: 'Inicio', icono: 'inicio' },
+  protected readonly main: readonly MenuItem[] = [
+    { route: '/home', label: 'Inicio', icon: 'home' },
   ];
 
-  /** Secciones plegables: se abren al pulsarlas. */
-  protected readonly grupos: readonly GrupoMenu[] = [
+  /** Collapsible sections: they open when clicked. */
+  protected readonly groups: readonly MenuGroup[] = [
     {
-      id: 'compras',
-      titulo: 'Compras',
-      icono: 'balanza',
+      id: 'purchases',
+      title: 'Compras',
+      icon: 'scale',
       items: [
-        { ruta: '/compras/nueva', etiqueta: 'Registrar compra', icono: 'mas' },
-        { ruta: '/compras', etiqueta: 'Compras', icono: 'lista', exacto: true },
-        { ruta: '/proveedores', etiqueta: 'Proveedores', icono: 'agricultor' },
-        { ruta: '/precios', etiqueta: 'Precios', icono: 'precio' },
+        { route: '/purchases/new', label: 'Registrar compra', icon: 'plus' },
+        { route: '/purchases', label: 'Compras', icon: 'list', exact: true },
+        { route: '/suppliers', label: 'Proveedores', icon: 'farmer' },
+        { route: '/prices', label: 'Precios', icon: 'price' },
       ],
     },
     {
-      id: 'ventas',
-      titulo: 'Ventas',
-      icono: 'venta',
+      id: 'sales',
+      title: 'Ventas',
+      icon: 'sale',
       items: [
-        { ruta: '/ventas/nueva', etiqueta: 'Registrar venta', icono: 'mas' },
-        { ruta: '/ventas', etiqueta: 'Ventas', icono: 'recibo', exacto: true },
-        { ruta: '/compradores', etiqueta: 'Compradores', icono: 'compradores' },
+        { route: '/sales/new', label: 'Registrar venta', icon: 'plus' },
+        { route: '/sales', label: 'Ventas', icon: 'receipt', exact: true },
+        { route: '/buyers', label: 'Compradores', icon: 'buyers' },
       ],
     },
     {
-      id: 'fabrica',
-      titulo: 'Fábrica',
-      icono: 'fabrica',
+      id: 'factory',
+      title: 'Fábrica',
+      icon: 'factory',
       items: [
-        { ruta: '/fabrica', etiqueta: 'Stock de pasa y merma', icono: 'balanza', exacto: true },
-        { ruta: '/fabrica/nueva', etiqueta: 'Registrar venta a fábrica', icono: 'mas' },
-        { ruta: '/fabrica/ventas', etiqueta: 'Ventas a fábrica', icono: 'recibo' },
-        { ruta: '/fabricas', etiqueta: 'Fábricas', icono: 'empresa' },
+        { route: '/factory', label: 'Stock de pasa y merma', icon: 'scale', exact: true },
+        { route: '/factory/new', label: 'Registrar venta a fábrica', icon: 'plus' },
+        { route: '/factory/sales', label: 'Ventas a fábrica', icon: 'receipt' },
+        { route: '/factories', label: 'Fábricas', icon: 'company' },
       ],
     },
   ];
 
-  protected readonly secundarios: readonly ItemMenu[] = [
-    { ruta: '/reportes', etiqueta: 'Reportes', icono: 'reporte' },
-    { ruta: '/empresa', etiqueta: 'Mi empresa', icono: 'empresa' },
+  protected readonly secondary: readonly MenuItem[] = [
+    { route: '/reports', label: 'Reportes', icon: 'report' },
+    { route: '/company', label: 'Mi empresa', icon: 'company' },
   ];
 
-  private readonly abiertos = signal<ReadonlySet<string>>(new Set());
+  private readonly open = signal<ReadonlySet<string>>(new Set());
 
   constructor() {
-    // Abre automáticamente la sección de la pantalla actual.
+    // Automatically opens the section of the current screen.
     const router = inject(Router);
     router.events
       .pipe(
@@ -95,35 +96,35 @@ export class Shell implements OnInit {
       )
       .subscribe(() => {
         const url = router.url;
-        const grupo = this.grupos.find((g) =>
-          g.items.some((i) => url === i.ruta || url.startsWith(i.ruta + '/')),
+        const group = this.groups.find((g) =>
+          g.items.some((i) => url === i.route || url.startsWith(i.route + '/')),
         );
-        if (grupo) this.abiertos.update((s) => new Set([...s, grupo.id]));
+        if (group) this.open.update((s) => new Set([...s, group.id]));
       });
   }
 
-  protected estaAbierto(id: string): boolean {
-    return this.abiertos().has(id);
+  protected isOpen(id: string): boolean {
+    return this.open().has(id);
   }
 
-  protected alternarGrupo(id: string): void {
-    this.abiertos.update((s) => {
-      const nuevo = new Set(s);
-      if (nuevo.has(id)) nuevo.delete(id);
-      else nuevo.add(id);
-      return nuevo;
+  protected toggleGroup(id: string): void {
+    this.open.update((s) => {
+      const created = new Set(s);
+      if (created.has(id)) created.delete(id);
+      else created.add(id);
+      return created;
     });
   }
 
   ngOnInit(): void {
-    void this.empresaStore.cargar();
+    void this.companyStore.load();
   }
 
-  protected alternarMenu(): void {
-    this.menuAbierto.update((v) => !v);
+  protected toggleMenu(): void {
+    this.menuOpen.update((v) => !v);
   }
 
-  protected cerrarMenu(): void {
-    this.menuAbierto.set(false);
+  protected closeMenu(): void {
+    this.menuOpen.set(false);
   }
 }

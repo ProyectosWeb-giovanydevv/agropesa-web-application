@@ -1,20 +1,20 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 
-/** Tipado mínimo de Google Identity Services (https://accounts.google.com/gsi/client). */
-interface RespuestaCredencialGoogle {
+/** Minimal typings for Google Identity Services (https://accounts.google.com/gsi/client). */
+interface GoogleCredentialResponse {
   readonly credential: string;
 }
 
 interface GoogleAccountsId {
   initialize(config: {
     client_id: string;
-    callback: (r: RespuestaCredencialGoogle) => void;
+    callback: (r: GoogleCredentialResponse) => void;
     ux_mode?: 'popup' | 'redirect';
   }): void;
   renderButton(
-    elemento: HTMLElement,
-    opciones: {
+    element: HTMLElement,
+    options: {
       theme?: string;
       size?: string;
       width?: number;
@@ -25,46 +25,44 @@ interface GoogleAccountsId {
   ): void;
 }
 
-interface VentanaConGoogle {
+interface GoogleWindow {
   google?: { accounts?: { id?: GoogleAccountsId } };
 }
 
 const URL_SCRIPT = 'https://accounts.google.com/gsi/client';
 
+/** Loads Google Identity Services on demand and renders the official "Sign in with Google" button. */
 @Injectable({ providedIn: 'root' })
 export class GoogleIdentityService {
-  private carga: Promise<GoogleAccountsId> | null = null;
+  private scriptLoad: Promise<GoogleAccountsId> | null = null;
 
-  /** true si hay Client ID configurado; si no, el botón trabaja en modo demo. */
-  get configurado(): boolean {
+  /** true when a Client ID is configured; otherwise the button works in demo mode. */
+  get configured(): boolean {
     return environment.googleClientId.length > 0;
   }
 
-  async renderizarBoton(
-    elemento: HTMLElement,
-    alObtenerToken: (idToken: string) => void,
-  ): Promise<void> {
-    const api = await this.cargar();
+  async renderButton(element: HTMLElement, onToken: (idToken: string) => void): Promise<void> {
+    const api = await this.load();
     api.initialize({
       client_id: environment.googleClientId,
-      callback: (r) => alObtenerToken(r.credential),
+      callback: (r) => onToken(r.credential),
       ux_mode: 'popup',
     });
-    api.renderButton(elemento, {
+    api.renderButton(element, {
       theme: 'outline',
       size: 'large',
-      width: Math.min(elemento.clientWidth || 320, 400),
+      width: Math.min(element.clientWidth || 320, 400),
       text: 'continue_with',
       shape: 'pill',
       locale: 'es',
     });
   }
 
-  private cargar(): Promise<GoogleAccountsId> {
-    this.carga ??= new Promise<GoogleAccountsId>((resolve, reject) => {
-      const existente = (window as VentanaConGoogle).google?.accounts?.id;
-      if (existente) {
-        resolve(existente);
+  private load(): Promise<GoogleAccountsId> {
+    this.scriptLoad ??= new Promise<GoogleAccountsId>((resolve, reject) => {
+      const existing = (window as GoogleWindow).google?.accounts?.id;
+      if (existing) {
+        resolve(existing);
         return;
       }
       const script = document.createElement('script');
@@ -72,13 +70,13 @@ export class GoogleIdentityService {
       script.async = true;
       script.defer = true;
       script.onload = () => {
-        const api = (window as VentanaConGoogle).google?.accounts?.id;
+        const api = (window as GoogleWindow).google?.accounts?.id;
         if (api) resolve(api);
         else reject(new Error('No se pudo iniciar Google.'));
       };
       script.onerror = () => reject(new Error('No se pudo cargar el inicio de sesión de Google.'));
       document.head.appendChild(script);
     });
-    return this.carga;
+    return this.scriptLoad;
   }
 }

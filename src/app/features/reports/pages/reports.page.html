@@ -1,0 +1,131 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Reportes</h1>
+      <p class="page__subtitle">
+        Elige el reporte, el periodo y descárgalo en PDF, Excel o imagen JPG con el logo de tu
+        empresa.
+      </p>
+    </div>
+  </div>
+
+  <div class="types">
+    @for (t of types; track t.value) {
+      <button
+        type="button"
+        class="type"
+        [attr.aria-pressed]="type() === t.value"
+        (click)="chooseType(t.value)"
+      >
+        <span class="type__icon"><app-icon [name]="t.icon" [size]="22" /></span>
+        <strong>{{ t.title }}</strong>
+        <span>{{ t.description }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="card">
+    <div class="card__title">Filtros</div>
+    <div class="segmented periods" role="group" aria-label="Periodo">
+      <button
+        type="button"
+        [attr.aria-pressed]="period() === 'today'"
+        (click)="period.set('today')"
+      >
+        Hoy
+      </button>
+      <button type="button" [attr.aria-pressed]="period() === 'week'" (click)="period.set('week')">
+        Esta semana
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="period() === 'month'"
+        (click)="period.set('month')"
+      >
+        Este mes
+      </button>
+      <button type="button" [attr.aria-pressed]="period() === '30'" (click)="period.set('30')">
+        Últimos 30 días
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="period() === 'custom'"
+        (click)="period.set('custom')"
+      >
+        Elegir fechas
+      </button>
+    </div>
+    <div class="form-grid" style="margin-top: 14px">
+      @if (period() === 'custom') {
+        <label class="field"
+          ><span>Desde</span><input class="input" type="date" name="desde" [(ngModel)]="manualFrom"
+        /></label>
+        <label class="field"
+          ><span>Hasta</span><input class="input" type="date" name="hasta" [(ngModel)]="manualTo"
+        /></label>
+      }
+      <label class="field">
+        <span>{{
+          isPurchases() ? 'Proveedor' : type() === 'factory' ? 'Fábrica' : 'Comprador'
+        }}</span>
+        <select class="input" name="contacto" [(ngModel)]="partnerId">
+          <option value="">Todos</option>
+          @for (c of partners(); track c.id) {
+            <option [value]="c.id">{{ c.name }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span>Envase</span>
+        <select class="input" name="envase" [(ngModel)]="container">
+          <option value="">Todos</option>
+          @for (e of containers; track e.value) {
+            <option [value]="e.value">{{ e.label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <hr class="divider" />
+    <div class="actions">
+      <button
+        type="button"
+        class="btn btn--primary"
+        (click)="generate('pdf')"
+        [disabled]="generating() !== null"
+      >
+        @if (generating() === 'pdf') {
+          <span class="loading"></span>
+        } @else {
+          <app-icon name="pdf" />
+        }
+        Descargar PDF
+      </button>
+      <button
+        type="button"
+        class="btn btn--success"
+        (click)="generate('excel')"
+        [disabled]="generating() !== null"
+      >
+        @if (generating() === 'excel') {
+          <span class="loading"></span>
+        } @else {
+          <app-icon name="excel" />
+        }
+        Descargar Excel
+      </button>
+      <button
+        type="button"
+        class="btn btn--secondary"
+        (click)="generate('jpg')"
+        [disabled]="generating() !== null"
+      >
+        @if (generating() === 'jpg') {
+          <span class="loading"></span>
+        } @else {
+          <app-icon name="image" />
+        }
+        Descargar imagen JPG
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,71 @@
+@if (empty()) {
+  <div class="empty">
+    <strong>Aún no hay precios</strong>Registra el primer precio para ver cómo sube y baja.
+  </div>
+} @else {
+  <div class="legend" aria-hidden="true">
+    @for (s of series(); track s.name) {
+      <span><i [style.background]="s.color"></i>{{ s.name }}</span>
+    }
+  </div>
+  <div class="chart">
+    <svg
+      #svg
+      [attr.viewBox]="'0 0 ' + W + ' ' + H"
+      role="img"
+      aria-label="Evolución del precio de compra por kilo"
+      (pointermove)="move($event, svg)"
+      (pointerleave)="hover.set(null)"
+    >
+      @for (t of ticksY(); track t.y) {
+        <line
+          class="grid"
+          [attr.x1]="M.left"
+          [attr.x2]="W - M.right"
+          [attr.y1]="t.y"
+          [attr.y2]="t.y"
+        />
+        <text class="axis" [attr.x]="M.left - 8" [attr.y]="t.y + 4" text-anchor="end">
+          {{ t.text }}
+        </text>
+      }
+      @for (t of ticksX(); track t.x) {
+        <text class="axis" [attr.x]="t.x" [attr.y]="H - 8" text-anchor="middle">{{ t.text }}</text>
+      }
+      @for (e of steps(); track e.series.name) {
+        <path class="line" [attr.d]="e.route" [attr.stroke]="e.series.color" />
+        @for (m of e.marks; track m.date) {
+          <circle
+            class="dot"
+            [attr.cx]="m.x"
+            [attr.cy]="m.y"
+            r="4.5"
+            [attr.fill]="e.series.color"
+          />
+        }
+        <text class="label" [attr.x]="W - M.right + 8" [attr.y]="e.yLabel + 4">
+          {{ e.series.name }}
+        </text>
+      }
+      @if (tooltip(); as t) {
+        <line
+          class="cursor"
+          [attr.x1]="t.x"
+          [attr.x2]="t.x"
+          [attr.y1]="M.up"
+          [attr.y2]="H - M.down"
+        />
+      }
+    </svg>
+    @if (tooltip(); as t) {
+      <div class="tooltip" [style.left.%]="(t.x / W) * 100" [class.tooltip--left]="t.left">
+        <strong>{{ t.date }}</strong>
+        @for (v of t.values; track v.name) {
+          <div>
+            <i [style.background]="v.color"></i>{{ v.name }}: <b>{{ v.value }}</b> /kg
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

@@ -1,18 +1,19 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ToastService } from './toast.service';
 
+/** Renders the stacked toast notifications in a corner of the screen. */
 @Component({
   selector: 'app-toast-container',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="toasts" aria-live="polite">
-      @for (t of servicio.toasts(); track t.id) {
-        <div class="toast" [class]="'toast toast--' + t.tipo" role="status">
-          <span>{{ t.mensaje }}</span>
+      @for (t of service.toasts(); track t.id) {
+        <div class="toast" [class]="'toast toast--' + t.type" role="status">
+          <span>{{ t.message }}</span>
           <button
             type="button"
-            class="toast__cerrar"
-            (click)="servicio.cerrar(t.id)"
+            class="toast__close"
+            (click)="service.close(t.id)"
             aria-label="Cerrar"
           >
             ×
@@ -39,20 +40,20 @@ import { ToastService } from './toast.service';
       padding: 12px 14px;
       border-radius: 12px;
       color: #fff;
-      box-shadow: var(--sombra-2);
+      box-shadow: var(--shadow-2);
       font-size: 14px;
       animation: entrar 0.2s ease-out;
     }
-    .toast--exito {
-      background: var(--verde-700);
+    .toast--success {
+      background: var(--green-700);
     }
     .toast--error {
-      background: var(--rojo-600);
+      background: var(--red-600);
     }
     .toast--info {
-      background: var(--morado-700);
+      background: var(--purple-700);
     }
-    .toast__cerrar {
+    .toast__close {
       background: none;
       border: 0;
       color: inherit;
@@ -69,5 +70,5 @@ import { ToastService } from './toast.service';
   `,
 })
 export class ToastContainer {
-  protected readonly servicio = inject(ToastService);
+  protected readonly service = inject(ToastService);
 }

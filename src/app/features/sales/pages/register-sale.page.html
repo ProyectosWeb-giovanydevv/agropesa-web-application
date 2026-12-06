@@ -1,0 +1,290 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">
+        {{ isFactory() ? 'Registrar venta a fábrica' : 'Registrar venta' }}
+      </h1>
+      <p class="page__subtitle">
+        @if (isFactory()) {
+          Pesa la pasa el día de la venta: se compara con lo comprado y se calcula la merma.
+        } @else {
+          Escribe el precio que te dieron hoy y los kilos enviados; el total sale solo.
+        }
+      </p>
+    </div>
+    <a class="btn btn--secondary" [routerLink]="isFactory() ? '/factory/sales' : '/sales'"
+      ><app-icon name="list" /> Ver ventas</a
+    >
+  </div>
+
+  @if (registered(); as sale) {
+    <div class="card success">
+      <div class="success__icon"><app-icon name="check" [size]="28" /></div>
+      <div class="success__text">
+        <h2>Venta {{ sale.code }} guardada</h2>
+        <p>
+          {{ sale.buyerName }} · {{ sale.kilos | kg }} × {{ sale.pricePerKg | soles }} =
+          <strong>{{ sale.total | soles }}</strong>
+        </p>
+        @if (sale.origin) {
+          <p>
+            Merma: <strong>{{ shrinkageKg(sale) | kg }}</strong> ({{ shrinkagePercentage(sale) }} %)
+            en {{ daysInStorage() ?? 0 }} días desde el primer recojo.
+          </p>
+          @if (sale.origin.carriedOverKilos > 0) {
+            <p>
+              Sobrante de <strong>{{ sale.origin.carriedOverKilos | kg }}</strong>: vuelve a Pasa
+              por vender como «Sobrante de la venta {{ sale.code }}» para la próxima entrega.
+            </p>
+          }
+        }
+      </div>
+      <button type="button" class="btn btn--primary" (click)="newSale()">
+        <app-icon name="plus" /> Nueva venta
+      </button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate class="sale">
+      <div class="sale__main">
+        @if (isFactory()) {
+          <div class="card">
+            <div class="card__title">
+              Pasa almacenada (compras y sobrantes sin vender)
+              <span class="actions">
+                <button type="button" class="btn btn--secondary btn--sm" (click)="selectAll(true)">
+                  Todas
+                </button>
+                <button type="button" class="btn btn--secondary btn--sm" (click)="selectAll(false)">
+                  Ninguna
+                </button>
+              </span>
+            </div>
+            @if (lots().length === 0) {
+              <div class="empty">
+                <strong>No hay pasa pendiente</strong>Registra compras con pasa para venderla a la
+                fábrica.
+              </div>
+            } @else {
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th></th>
+                      <th>Compra / venta</th>
+                      <th>Fecha de recojo</th>
+                      <th>Proveedor / origen</th>
+                      <th class="num">Kg pasa</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (l of lots(); track l.lotId) {
+                      <tr>
+                        <td>
+                          <input
+                            type="checkbox"
+                            [checked]="selection().has(l.lotId)"
+                            (change)="toggleLot(l.lotId)"
+                            [attr.aria-label]="'Incluir ' + l.code"
+                          />
+                        </td>
+                        <td>
+                          <span class="badge badge--factory">{{ l.code }}</span>
+                          @if (l.carryOver) {
+                            <span class="badge badge--carry-over">Sobrante</span>
+                          }
+                        </td>
+                        <td>{{ l.dateTime | dateTime }}</td>
+                        <td>{{ l.supplierName }}</td>
+                        <td class="num">{{ l.kilos | kg }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="4">
+                        Almacenado seleccionado ({{ selectedLots().length }}
+                        {{ selectedLots().length === 1 ? 'lote' : 'lotes' }})
+                      </td>
+                      <td class="num">{{ storedKilos() | kg }}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            }
+          </div>
+        }
+
+        <div class="card">
+          <div class="card__title">Datos de la venta</div>
+          <div class="form-grid">
+            <label class="field">
+              <span>{{ isFactory() ? 'Fábrica' : 'Comprador' }}</span>
+              <select class="input" formControlName="buyerId">
+                <option value="" disabled>{{ loading() ? 'Cargando…' : 'Selecciona…' }}</option>
+                @for (c of buyers(); track c.id) {
+                  <option [value]="c.id">{{ c.name }}</option>
+                }
+              </select>
+              @if (!loading() && buyers().length === 0) {
+                <small class="field__help"
+                  >No hay registros.
+                  <a [routerLink]="isFactory() ? '/factories' : '/buyers'">Registra uno</a>.</small
+                >
+              }
+              @if (form.controls.buyerId.touched && form.controls.buyerId.invalid) {
+                <small class="field__error">Obligatorio.</small>
+              }
+            </label>
+            <label class="field">
+              <span>Fecha y hora</span>
+              <input class="input" [value]="dateTime() | dateTime" readonly />
+            </label>
+            <label class="field">
+              <span>Precio por kg (S/)</span>
+              <input
+                class="input"
+                type="number"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                formControlName="pricePerKg"
+              />
+              @if (form.controls.pricePerKg.touched && form.controls.pricePerKg.invalid) {
+                <small class="field__error">Ingresa el precio.</small>
+              }
+            </label>
+          </div>
+
+          <label class="check weighings-check">
+            <input type="checkbox" formControlName="withWeighings" /> Registrar pesas por separado
+          </label>
+
+          @if (!form.controls.withWeighings.value) {
+            <div class="form-grid">
+              <label class="field">
+                <span>Total de kilos</span>
+                <input
+                  class="input"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  formControlName="kilos"
+                />
+              </label>
+            </div>
+          }
+
+          @if (isFactory()) {
+            <div class="form-grid carry-over">
+              <label class="field">
+                <span>Sobrante para la próxima entrega (kg)</span>
+                <input
+                  class="input"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="0"
+                  formControlName="carriedOverKilos"
+                />
+                <small class="field__help"
+                  >Lo que no entró en el camión; vuelve a Pasa por vender y no cuenta como
+                  merma.</small
+                >
+                @if (form.controls.carriedOverKilos.invalid) {
+                  <small class="field__error">No puede ser negativo.</small>
+                } @else if (carryOverTooLarge()) {
+                  <small class="field__error"
+                    >Debe ser menor que lo almacenado seleccionado ({{
+                      storedKilos() | kg
+                    }}).</small
+                  >
+                }
+              </label>
+            </div>
+          }
+        </div>
+
+        @if (form.controls.withWeighings.value) {
+          <app-weighings-editor
+            heading="Pesas de la venta"
+            [tone]="isFactory() ? 'factory' : 'first'"
+            [rows]="form.controls.weighings"
+            defaultContainer="CRATE"
+          />
+        }
+
+        <div class="card">
+          <label class="field">
+            <span>Observación (opcional)</span>
+            <textarea class="input" rows="2" formControlName="notes"></textarea>
+          </label>
+        </div>
+      </div>
+
+      <aside class="card sale__summary">
+        <div class="card__title">Resumen</div>
+        <div class="line">
+          <span>Kilos vendidos</span><strong>{{ saleKilos() | kg }}</strong>
+        </div>
+        <div class="line">
+          <span>× Precio por kg</span><strong>{{ value().pricePerKg ?? 0 | soles }}</strong>
+        </div>
+        @if (isFactory()) {
+          <hr class="divider" />
+          <div class="comparison">
+            <div class="comparison__bar">
+              <div
+                class="comparison__sold"
+                [style.width.%]="storedKilos() > 0 ? 100 - shrinkagePct() : 0"
+              ></div>
+            </div>
+            <div class="line">
+              <span>Kg almacenados</span><strong>{{ storedKilos() | kg }}</strong>
+            </div>
+            <div class="line">
+              <span>− Kg vendidos hoy</span><strong>{{ saleKilos() | kg }}</strong>
+            </div>
+            <div class="line">
+              <span>− Sobrante (próxima entrega)</span><strong>{{ carriedOver() | kg }}</strong>
+            </div>
+            <div class="line shrinkage" [class.shrinkage--high]="shrinkagePct() >= 5">
+              <span>{{ shrinkage() >= 0 ? '= Merma' : '= Kg de más' }}</span>
+              <strong
+                >{{ (shrinkage() >= 0 ? shrinkage() : -shrinkage()) | kg }} ·
+                {{ shrinkagePct() }} %</strong
+              >
+            </div>
+            <p class="formula text-sm text-muted">
+              Almacenado {{ storedKilos() | kg }} − Vendido {{ saleKilos() | kg }} − Sobrante
+              {{ carriedOver() | kg }} = Merma {{ (shrinkage() > 0 ? shrinkage() : 0) | kg }} ({{
+                shrinkagePct()
+              }}
+              %). El % se calcula sobre lo almacenado.
+            </p>
+            <div class="line">
+              <span>Días desde el primer recojo</span><strong>{{ daysInStorage() ?? '—' }}</strong>
+            </div>
+          </div>
+        }
+        <hr class="divider" />
+        <div class="text-muted text-sm">
+          = Total a recibir ({{ saleKilos() | kg }} × {{ value().pricePerKg ?? 0 | soles }})
+        </div>
+        <div class="total-large">{{ total() | soles }}</div>
+        <button
+          type="submit"
+          class="btn btn--primary btn--block"
+          style="margin-top: 16px"
+          [disabled]="saving()"
+        >
+          @if (saving()) {
+            <span class="loading"></span>
+          }
+          Guardar venta
+        </button>
+      </aside>
+    </form>
+  }
+</div>

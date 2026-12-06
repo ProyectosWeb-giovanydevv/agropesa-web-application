@@ -1,0 +1,139 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">{{ config().title }}</h1>
+      <p class="page__subtitle">{{ config().description }}</p>
+    </div>
+    <button type="button" class="btn btn--primary" (click)="created()">
+      <app-icon name="plus" /> {{ config().newLabel }}
+    </button>
+  </div>
+
+  @if (formVisible()) {
+    <form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="card__title">
+        {{ editing() ? 'Editar ' + config().singular : 'Registrar ' + config().singular }}
+      </div>
+      <div class="form-grid">
+        <label class="field">
+          <span>Nombre o razón social</span>
+          <input class="input" formControlName="name" />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <small class="field__error">Obligatorio.</small>
+          }
+        </label>
+        <label class="field">
+          <span>DNI, RUC o carné de extranjería (opcional)</span>
+          <input class="input" formControlName="document" maxlength="12" />
+          @if (form.controls.document.touched && form.controls.document.invalid) {
+            <small class="field__error"
+              >DNI de 8 dígitos, RUC válido de 11 o carné de 9 a 12 caracteres.</small
+            >
+          }
+        </label>
+        <label class="field">
+          <span>Teléfono (opcional)</span>
+          <input class="input" formControlName="phone" inputmode="tel" />
+          @if (form.controls.phone.touched && form.controls.phone.invalid) {
+            <small class="field__error">Solo números.</small>
+          }
+        </label>
+        <label class="field">
+          <span>Dirección / caserío (opcional)</span>
+          <input class="input" formControlName="address" />
+        </label>
+      </div>
+      <div class="actions" style="margin-top: 16px">
+        <button class="btn btn--primary" type="submit" [disabled]="saving()">Guardar</button>
+        <button class="btn btn--secondary" type="button" (click)="cancel()">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  <div class="card">
+    <div class="card__title">
+      <div class="segmented" role="group" aria-label="Estado">
+        <button
+          type="button"
+          [attr.aria-pressed]="view() === 'active'"
+          (click)="view.set('active')"
+        >
+          Activos ({{ activeCount() }})
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="view() === 'inactive'"
+          (click)="view.set('inactive')"
+        >
+          Dados de baja ({{ inactiveCount() }})
+        </button>
+      </div>
+      <input
+        class="input"
+        style="max-width: 260px"
+        type="search"
+        placeholder="Buscar por nombre o documento"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+    </div>
+
+    @if (filtered().length === 0) {
+      <div class="empty">
+        <strong>Nada por aquí</strong
+        >{{ view() === 'active' ? config().firstLabel : 'No hay registros dados de baja.' }}
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Documento</th>
+              <th>Teléfono</th>
+              <th>Dirección</th>
+              <th>Registrado</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of filtered(); track c.id) {
+              <tr>
+                <td>
+                  <strong>{{ c.name }}</strong>
+                </td>
+                <td>{{ c.document ?? '—' }}</td>
+                <td>{{ c.phone ?? '—' }}</td>
+                <td>{{ c.address ?? '—' }}</td>
+                <td class="text-muted text-sm">{{ c.createdAt | dateTime }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.badge--active]="c.active"
+                    [class.badge--inactive]="!c.active"
+                    >{{ c.active ? 'Activo' : 'De baja' }}</span
+                  >
+                </td>
+                <td class="num">
+                  <button type="button" class="btn btn--secondary btn--sm" (click)="edit(c)">
+                    <app-icon name="edit" [size]="14" /> Editar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn--sm"
+                    [class.btn--danger]="c.active"
+                    [class.btn--success]="!c.active"
+                    (click)="changeStatus(c)"
+                  >
+                    {{ c.active ? 'Dar de baja' : 'Reactivar' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

@@ -1,21 +1,23 @@
-import { Envase, esEnvase } from '../domain/catalogos';
+import { Container, isContainer } from '../domain/catalogs';
 
-/* DTOs compartidos por varios contextos (compras, ventas, fábrica). */
+/* DTOs shared by several contexts (purchases, sales, factory). */
 
-/** Pesa tal como la envía el backend (`TipoEnvase` = CAJA | JABA). */
-export interface PesajeDto {
-  readonly numero?: number;
-  readonly kilos: number;
-  readonly cantidadEnvases: number;
-  readonly tipoEnvase: string;
+/** Weighing as sent by the backend (container type = BOX | CRATE). */
+export interface WeighingDto {
+  readonly number?: number;
+  readonly kilograms: number;
+  readonly containerCount: number;
+  readonly containerType: string;
 }
 
-export interface SocioResumenDto {
+/** Short partner reference embedded in backend purchases and sales. */
+export interface PartnerSummaryDto {
   readonly id: string;
-  readonly nombre: string;
-  readonly documento: string | null;
+  readonly name: string;
+  readonly document: string | null;
 }
 
-export function envaseDesdeDto(valor: string | null | undefined): Envase {
-  return esEnvase(valor ?? '') ? (valor as Envase) : 'JABA';
+/** Maps a backend container type into the app {@link Container}. */
+export function containerFromDto(value: string | null | undefined): Container {
+  return isContainer(value ?? '') ? (value as Container) : 'CRATE';
 }
