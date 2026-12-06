@@ -1,0 +1,159 @@
+<div class="page">
+  <section class="welcome">
+    <div>
+      <p class="welcome__date">{{ today }}</p>
+      <h1>Hola, {{ auth.user()?.name ?? 'bienvenido' }}</h1>
+      <p class="welcome__sub">Este es el resumen de tu negocio.</p>
+    </div>
+    <div class="prices">
+      @for (p of priceCards(); track p.grade) {
+        <a class="price" [class]="'precio precio--' + p.grade" routerLink="/prices">
+          <span class="price__title">Precio {{ p.label }} hoy</span>
+          <span class="price__value"
+            >{{ p.current !== null ? (p.current | soles) : '—' }}<small>/kg</small></span
+          >
+          @if (p.change !== null) {
+            <span class="price__var" [class.up]="p.change > 0" [class.deactivate]="p.change < 0">
+              {{ p.change > 0 ? '▲' : p.change < 0 ? '▼' : '=' }} {{ abs(p.change) }} % vs. anterior
+            </span>
+          } @else {
+            <span class="price__var">Sin precio anterior</span>
+          }
+          @if (p.sparkline) {
+            <svg
+              class="price__spark"
+              viewBox="0 0 100 30"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path [attr.d]="p.sparkline" />
+            </svg>
+          }
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="shortcuts">
+    @for (a of shortcuts; track a.route) {
+      <a class="shortcut" [class]="'acceso acceso--' + a.tone" [routerLink]="a.route">
+        <span class="shortcut__icon"><app-icon [name]="a.icon" [size]="22" /></span>
+        {{ a.text }}
+      </a>
+    }
+  </section>
+
+  <h2 class="section">Este mes</h2>
+  <div class="grid grid--kpi">
+    <div class="kpi">
+      <span>Compras</span><strong>{{ kpis().spent | soles }}</strong
+      ><small>{{ kpis().purchasedKg | kg }} · {{ kpis().purchaseCount }} compras</small>
+    </div>
+    <div class="kpi kpi--yellow">
+      <span>Ventas</span><strong>{{ kpis().collected | soles }}</strong
+      ><small>{{ kpis().soldKg | kg }} · {{ kpis().saleCount }} ventas</small>
+    </div>
+    <div
+      class="kpi"
+      [class.kpi--green]="kpis().difference >= 0"
+      [class.kpi--red]="kpis().difference < 0"
+    >
+      <span>Ventas − compras</span><strong>{{ kpis().difference | soles }}</strong
+      ><small>Referencial, sin gastos de flete</small>
+    </div>
+    <a class="kpi kpi--orange" routerLink="/factory"
+      ><span>Pasa en stock</span><strong>{{ stock()?.kilos ?? 0 | kg }}</strong
+      ><small>{{
+        stock()?.daysSinceFirstPickup !== null && stock()?.daysSinceFirstPickup !== undefined
+          ? 'Primer recojo hace ' + stock()?.daysSinceFirstPickup + ' días'
+          : 'Sin pasa pendiente'
+      }}</small></a
+    >
+  </div>
+
+  <div class="grid grid--2" style="margin-top: 16px">
+    <div class="card">
+      <div class="card__title">Últimos 7 días</div>
+      <div class="legend">
+        <span><i [style.background]="color.purchases"></i>Compras (S/)</span>
+        <span><i [style.background]="color.sales"></i>Ventas (S/)</span>
+      </div>
+      @if (emptyWeek()) {
+        <div class="empty">Sin movimientos esta semana.</div>
+      } @else {
+        <div class="week" role="img" aria-label="Compras y ventas en soles de los últimos 7 días">
+          @for (d of week(); track d.label; let i = $index) {
+            <div
+              class="day"
+              (pointerenter)="hoveredDay.set(i)"
+              (pointerleave)="hoveredDay.set(null)"
+            >
+              @if (hoveredDay() === i) {
+                <div class="day__tip">
+                  <strong>{{ d.label }}</strong><span>Compras: {{ d.purchases | soles }}</span
+                  ><span>Ventas: {{ d.sales | soles }}</span>
+                </div>
+              }
+              <div class="day__bars">
+                <div
+                  class="day__bar"
+                  [style.height.%]="d.purchasesHeight"
+                  [style.background]="color.purchases"
+                ></div>
+                <div
+                  class="day__bar"
+                  [style.height.%]="d.salesHeight"
+                  [style.background]="color.sales"
+                ></div>
+              </div>
+              <span class="day__label">{{ d.label }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="grid">
+      <div class="card last">
+        <div class="card__title">
+          Última compra <a class="btn btn--secondary btn--sm" routerLink="/purchases">Ver todas</a>
+        </div>
+        @if (lastPurchase(); as c) {
+          <div class="last__row">
+            <strong>{{ c.supplierName }}</strong><span class="badge badge--purple">{{
+              c.code
+            }}</span>
+          </div>
+          <div class="text-muted text-sm">
+            {{ c.dateTime | dateTime }} · {{ c.weighings.length }} pesas
+          </div>
+          <div class="last__row">
+            <span
+              >{{ summary(c).first.kilos | kg }} primera ·
+              {{ summary(c).factory.kilos | kg }} pasa</span
+            ><strong>{{ summary(c).total | soles }}</strong>
+          </div>
+        } @else {
+          <div class="empty">{{ loading() ? 'Cargando…' : 'Aún no registras compras.' }}</div>
+        }
+      </div>
+      <div class="card last">
+        <div class="card__title">
+          Última venta <a class="btn btn--secondary btn--sm" routerLink="/sales">Ver todas</a>
+        </div>
+        @if (lastSale(); as v) {
+          <div class="last__row">
+            <strong>{{ v.buyerName }}</strong><span class="badge badge--purple">{{ v.code }}</span>
+          </div>
+          <div class="text-muted text-sm">{{ v.dateTime | dateTime }}</div>
+          <div class="last__row">
+            <span>{{ v.kilos | kg }} × {{ v.pricePerKg | soles }}</span
+            ><strong>{{ v.total | soles }}</strong>
+          </div>
+        } @else {
+          <div class="empty">{{ loading() ? 'Cargando…' : 'Aún no registras ventas.' }}</div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,173 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Fábrica</h1>
+      <p class="page__subtitle">
+        La pasa que compras se acumula aquí hasta que la vendes a una fábrica.
+      </p>
+    </div>
+    <a class="btn btn--accent" routerLink="/factory/new"
+      ><app-icon name="plus" /> Registrar venta a fábrica</a
+    >
+  </div>
+
+  <div class="grid grid--kpi">
+    <div class="kpi kpi--orange">
+      <span>Pasa en stock</span>
+      <strong>{{ stock()?.kilos ?? 0 | kg }}</strong>
+      <small
+        >{{ stock()?.lots?.length ?? 0 }}
+        {{ stock()?.lots?.length === 1 ? 'lote sin vender' : 'lotes sin vender' }}</small
+      >
+    </div>
+    <div class="kpi">
+      <span>Días desde el primer recojo</span>
+      <strong>{{ stock()?.daysSinceFirstPickup ?? '—' }}</strong>
+      <small>{{
+        stock()?.firstPickup ? (stock()?.firstPickup | dateTime) : 'Sin pasa pendiente'
+      }}</small>
+    </div>
+    <div class="kpi kpi--red">
+      <span>Merma acumulada</span>
+      <strong>{{ accumulated().shrinkage | kg }}</strong>
+      <small
+        >{{ accumulated().pct }} % de {{ accumulated().purchased | kg }} almacenados · sobrante
+        {{ accumulated().carriedOver | kg }} (no es merma)</small
+      >
+    </div>
+    <div class="kpi kpi--green">
+      <span>Despachos a fábrica</span>
+      <strong>{{ accumulated().dispatches }}</strong>
+      <small>Vende en promedio a los {{ accumulated().averageDays ?? '—' }} días</small>
+    </div>
+  </div>
+
+  <div class="grid grid--2" style="margin-top: 16px">
+    <div class="card">
+      <div class="card__title">Pasa almacenada</div>
+      @if ((stock()?.lots?.length ?? 0) === 0) {
+        <div class="empty">
+          <strong>Sin pasa pendiente</strong>Las compras con pasa y los sobrantes de ventas a
+          fábrica aparecerán aquí.
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Compra / venta</th>
+                <th>Recojo</th>
+                <th>Proveedor / origen</th>
+                <th class="num">Kg</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of stock()?.lots ?? []; track l.lotId) {
+                <tr>
+                  <td>
+                    <span class="badge badge--factory">{{ l.code }}</span>
+                    @if (l.carryOver) {
+                      <span class="badge badge--carry-over">Sobrante</span>
+                    }
+                  </td>
+                  <td>{{ l.dateTime | dateTime }}</td>
+                  <td>{{ l.supplierName }}</td>
+                  <td class="num">{{ l.kilos | kg }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3">Total</td>
+                <td class="num">{{ stock()?.kilos ?? 0 | kg }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      }
+    </div>
+
+    <div class="card">
+      <div class="card__title">
+        Merma por despacho <span class="text-sm text-muted">% perdido, últimos 10</span>
+      </div>
+      @if (bars().length === 0) {
+        <div class="empty">Aún no hay ventas a fábrica.</div>
+      } @else {
+        <div class="bars" role="img" aria-label="Porcentaje de merma por despacho">
+          @for (b of bars(); track b.v.id) {
+            <div
+              class="bar"
+              [title]="
+                b.v.code +
+                ': ' +
+                b.pct +
+                ' % (' +
+                shrinkageKg(b.v) +
+                ' kg) en ' +
+                (days(b.v) ?? '—') +
+                ' días'
+              "
+            >
+              <span class="bar__value">{{ b.pct }}%</span>
+              <div
+                class="bar__col"
+                [style.height.%]="b.height"
+                [class.bar__col--high]="b.pct >= 5"
+              ></div>
+              <span class="bar__label">{{ b.v.code }}</span>
+            </div>
+          }
+        </div>
+        <p class="text-sm text-muted">
+          Las barras en rojo superan el 5 % de merma: conviene vender antes.
+        </p>
+      }
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__title">
+      Últimas ventas a fábrica
+      <a class="btn btn--secondary btn--sm" routerLink="/factory/sales">Ver todas</a>
+    </div>
+    @if (sales().length === 0) {
+      <div class="empty">Sin ventas registradas.</div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Fecha</th>
+              <th>Fábrica</th>
+              <th class="num">Kg almacenados</th>
+              <th class="num">Kg vendidos</th>
+              <th class="num">Sobrante</th>
+              <th class="num">Merma</th>
+              <th class="num">Días</th>
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of sales().slice(0, 8); track v.id) {
+              <tr [class.row-cancelled]="v.cancelled">
+                <td>{{ v.code }}</td>
+                <td>{{ v.dateTime | dateTime }}</td>
+                <td>{{ v.buyerName }}</td>
+                <td class="num">{{ v.origin?.purchasedKilos ?? 0 | kg }}</td>
+                <td class="num">{{ v.kilos | kg }}</td>
+                <td class="num">{{ carriedOverKg(v) | kg }}</td>
+                <td class="num">{{ shrinkageKg(v) | kg }} ({{ shrinkagePct(v) }} %)</td>
+                <td class="num">{{ days(v) ?? '—' }}</td>
+                <td class="num">
+                  <strong>{{ v.total | soles }}</strong>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

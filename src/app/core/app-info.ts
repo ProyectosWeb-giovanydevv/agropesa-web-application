@@ -1,5 +1,5 @@
-/** Nombre comercial de la app: cámbialo aquí y se actualiza en toda la interfaz. */
+/** Commercial name of the app: change it here and the whole UI is updated. */
 export const APP_INFO = {
-  nombre: 'AgroPesa',
-  lema: 'Compras, pesajes y ventas de fruta en orden',
+  name: 'AgroPesa',
+  tagline: 'Compras, pesajes y ventas de fruta en orden',
 } as const;

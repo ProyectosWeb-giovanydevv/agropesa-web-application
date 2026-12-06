@@ -1,22 +1,22 @@
 # syntax=docker/dockerfile:1
 
-# ---------- Etapa 1: compilar la app Angular ----------
+# ---------- Stage 1: build the Angular app ----------
 FROM node:22-alpine AS build
 WORKDIR /app
 
-# Instala dependencias primero para aprovechar la caché de capas
+# Install dependencies first to take advantage of the layer cache
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
 RUN npm test && npm run build
 
-# ---------- Etapa 2: servir con Nginx ----------
+# ---------- Stage 2: serve with Nginx ----------
 FROM nginx:1.27-alpine AS runtime
 
-# Plantilla: BACKEND_URL se reemplaza al iniciar el contenedor (envsubst de la imagen oficial)
+# Template: BACKEND_URL is substituted when the container starts (envsubst from the official image)
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
-COPY --from=build /app/dist/maracuya-web/browser /usr/share/nginx/html
+COPY --from=build /app/dist/agropesa-web/browser /usr/share/nginx/html
 
 ENV BACKEND_URL=http://backend:8080
 EXPOSE 80

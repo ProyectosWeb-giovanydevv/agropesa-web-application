@@ -1,6 +1,6 @@
 {
-  "name": "maracuya-web",
-  "version": "1.0.1",
+  "name": "agropesa-web",
+  "version": "1.2.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -41,6 +41,6 @@
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0"
   },
-  "description": "AgroPesa: inventario de compras con pesajes, ventas, fábrica/merma y reportes PDF/Excel para comerciantes de fruta.",
+  "description": "AgroPesa: purchase inventory with weighings, sales, factory shrinkage and PDF/Excel reports for fruit traders.",
   "license": "MIT"
 }

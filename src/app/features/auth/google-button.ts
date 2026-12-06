@@ -11,18 +11,18 @@ import { GoogleIdentityService } from '../../core/auth/google-identity.service';
 import { ToastService } from '../../core/ui/toast.service';
 
 /**
- * Botón "Continuar con Google". Con Client ID configurado usa Google Identity Services;
- * sin él, emite un token de demostración para probar el flujo.
+ * "Continue with Google" button. With a Client ID configured it uses Google Identity Services;
+ * without one it emits a demo token to try the flow.
  */
 @Component({
   selector: 'app-google-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './auth.scss',
   template: `
-    @if (google.configurado) {
-      <div #contenedor class="google"></div>
+    @if (google.configured) {
+      <div #container class="google"></div>
     } @else {
-      <button type="button" class="btn btn-google btn--bloque" (click)="token.emit('demo')">
+      <button type="button" class="btn btn-google btn--block" (click)="token.emit('demo')">
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
           <path
             fill="#EA4335"
@@ -49,14 +49,14 @@ import { ToastService } from '../../core/ui/toast.service';
 export class GoogleButton implements AfterViewInit {
   protected readonly google = inject(GoogleIdentityService);
   private readonly toast = inject(ToastService);
-  private readonly contenedor = viewChild<ElementRef<HTMLDivElement>>('contenedor');
+  private readonly container = viewChild<ElementRef<HTMLDivElement>>('container');
   readonly token = output<string>();
 
   ngAfterViewInit(): void {
-    const el = this.contenedor()?.nativeElement;
+    const el = this.container()?.nativeElement;
     if (!el) return;
     this.google
-      .renderizarBoton(el, (t) => this.token.emit(t))
+      .renderButton(el, (t) => this.token.emit(t))
       .catch((e: unknown) => this.toast.error(e));
   }
 }

@@ -1,0 +1,186 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">{{ isFactory() ? 'Ventas a fábrica' : 'Ventas' }}</h1>
+      <p class="page__subtitle">
+        {{
+          isFactory()
+            ? 'Cada despacho de pasa: almacenado − vendido − sobrante = merma.'
+            : 'Historial de ventas de primera a comerciantes y mercados.'
+        }}
+      </p>
+    </div>
+    <div class="actions">
+      <button
+        type="button"
+        class="btn btn--secondary"
+        (click)="exportAs('pdf')"
+        [disabled]="sales().length === 0"
+      >
+        <app-icon name="pdf" /> PDF
+      </button>
+      <button
+        type="button"
+        class="btn btn--secondary"
+        (click)="exportAs('excel')"
+        [disabled]="sales().length === 0"
+      >
+        <app-icon name="excel" /> Excel
+      </button>
+      <a class="btn btn--primary" [routerLink]="isFactory() ? '/factory/new' : '/sales/new'"
+        ><app-icon name="plus" /> Registrar venta</a
+      >
+    </div>
+  </div>
+
+  <form class="card" (ngSubmit)="search()">
+    <div class="form-grid">
+      <label class="field">
+        <span>{{ isFactory() ? 'Fábrica' : 'Comprador' }}</span>
+        <select class="input" name="comprador" [(ngModel)]="buyerId">
+          <option value="">Todos</option>
+          @for (c of buyers(); track c.id) {
+            <option [value]="c.id">{{ c.name }}{{ c.active ? '' : ' (baja)' }}</option>
+          }
+        </select>
+      </label>
+      <label class="field"
+        ><span>Desde</span><input class="input" type="date" name="desde" [(ngModel)]="from"
+      /></label>
+      <label class="field"
+        ><span>Hasta</span><input class="input" type="date" name="hasta" [(ngModel)]="to"
+      /></label>
+      <label class="field">
+        <span>Envase</span>
+        <select class="input" name="envase" [(ngModel)]="container">
+          <option value="">Todos</option>
+          @for (e of containers; track e.value) {
+            <option [value]="e.value">{{ e.label }}</option>
+          }
+        </select>
+      </label>
+      <div class="actions">
+        <button class="btn btn--primary" type="submit"><app-icon name="filter" /> Filtrar</button>
+        <button class="btn btn--secondary" type="button" (click)="clear()">Limpiar</button>
+      </div>
+    </div>
+    <label class="check text-sm" style="margin-top: 12px">
+      <input type="checkbox" name="anuladas" [(ngModel)]="includeCancelled" (change)="search()" />
+      Mostrar anuladas
+    </label>
+  </form>
+
+  <div class="card">
+    @if (loading()) {
+      <div class="empty"><span class="loading"></span></div>
+    } @else if (sales().length === 0) {
+      <div class="empty">
+        <strong>No hay ventas con estos filtros</strong>Registra una venta o cambia los filtros.
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Fecha</th>
+              <th>{{ isFactory() ? 'Fábrica' : 'Comprador' }}</th>
+              <th>Calidad</th>
+              <th>Envase</th>
+              @if (isFactory()) {
+                <th class="num">Kg almacenados</th>
+              }
+              <th class="num">Kg vendidos</th>
+              @if (isFactory()) {
+                <th class="num">Sobrante</th>
+                <th class="num">Merma</th>
+                <th class="num">Días</th>
+              }
+              <th class="num">Precio kg</th>
+              <th class="num">Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of sales(); track v.id) {
+              <tr [class.row-cancelled]="v.cancelled">
+                <td>
+                  <span class="badge badge--purple">{{ v.code }}</span>
+                </td>
+                <td>{{ v.dateTime | dateTime }}</td>
+                <td>{{ v.buyerName }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.badge--first]="v.grade === 'FIRST'"
+                    [class.badge--factory]="v.grade === 'FACTORY'"
+                    >{{ v.grade | grade }}</span
+                  >
+                </td>
+                <td>
+                  {{
+                    v.container
+                      ? (v.container | container) + ' × ' + v.containerCount
+                      : v.weighings.length
+                        ? v.weighings.length + ' pesas'
+                        : '—'
+                  }}
+                </td>
+                @if (isFactory()) {
+                  <td class="num">{{ v.origin?.purchasedKilos ?? 0 | kg }}</td>
+                }
+                <td class="num">
+                  <strong>{{ v.kilos | kg }}</strong>
+                </td>
+                @if (isFactory()) {
+                  <td class="num">{{ carriedOverKg(v) | kg }}</td>
+                  <td class="num">
+                    {{ shrinkageKg(v) | kg }}
+                    <small class="text-muted">({{ shrinkagePct(v) }} %)</small>
+                  </td>
+                  <td class="num">{{ days(v) ?? '—' }}</td>
+                }
+                <td class="num">{{ v.pricePerKg | soles }}</td>
+                <td class="num">
+                  <strong>{{ v.total | soles }}</strong>
+                </td>
+                <td class="num">
+                  @if (!v.cancelled) {
+                    <button
+                      type="button"
+                      class="btn btn--danger btn--sm"
+                      (click)="cancel(v)"
+                      [disabled]="!v.editable"
+                      [title]="lockReason(v) ?? 'Anular la venta'"
+                    >
+                      Anular
+                    </button>
+                  } @else {
+                    <span class="badge badge--cancelled">Anulada</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5">Total (sin anuladas)</td>
+              @if (isFactory()) {
+                <td class="num">{{ totals().purchased | kg }}</td>
+              }
+              <td class="num">{{ totals().kilos | kg }}</td>
+              @if (isFactory()) {
+                <td class="num">{{ totals().carriedOver | kg }}</td>
+                <td class="num">{{ totals().shrinkage | kg }}</td>
+                <td></td>
+              }
+              <td></td>
+              <td class="num">{{ totals().total | soles }}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    }
+  </div>
+</div>

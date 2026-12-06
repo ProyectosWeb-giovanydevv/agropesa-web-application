@@ -1,9 +1,9 @@
-import { CredencialesLogin, DatosRegistro, Sesion } from './auth.models';
+import { LoginCredentials, SignUpData, Session } from './auth.models';
 
-/** Puerto de autenticación. Lo implementan el adaptador HTTP y el adaptador demo. */
+/** Authentication port. Implemented by the HTTP adapter and the demo adapter. */
 export abstract class AuthGateway {
-  abstract login(credenciales: CredencialesLogin): Promise<Sesion>;
-  abstract registrar(datos: DatosRegistro): Promise<Sesion>;
-  /** Recibe el ID token que entrega Google Identity Services. */
-  abstract loginConGoogle(idToken: string): Promise<Sesion>;
+  abstract login(credentials: LoginCredentials): Promise<Session>;
+  abstract register(data: SignUpData): Promise<Session>;
+  /** Receives the ID token issued by Google Identity Services. */
+  abstract loginWithGoogle(idToken: string): Promise<Session>;
 }

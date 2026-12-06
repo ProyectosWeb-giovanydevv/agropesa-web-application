@@ -1,0 +1,178 @@
+.weighings {
+  border-radius: var(--radius);
+  padding: 16px;
+  border: 1px solid var(--gray-200);
+  background: var(--white);
+}
+.weighings--first {
+  border-top: 5px solid var(--yellow-500);
+}
+.weighings--factory {
+  border-top: 5px solid var(--orange-500);
+}
+.weighings__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.weighings__header h3 {
+  font-size: 17px;
+  color: var(--purple-800);
+}
+.weighings__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--gray-700);
+}
+.weighings__kg {
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--purple-700);
+}
+.weighings__n {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--purple-100);
+  color: var(--purple-700);
+  font-weight: 700;
+  font-size: 13px;
+}
+.table td {
+  padding: 6px 8px;
+}
+.table input {
+  max-width: 130px;
+  min-width: 70px;
+  margin-left: auto;
+}
+.table select {
+  min-width: 100px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.field__help {
+  margin: 8px 0 0;
+}
+
+.only-narrow {
+  display: none;
+}
+
+/* Block calculation: kilos × price = amount */
+.weighings__calculation {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: end;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--gray-300);
+}
+.operation {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.operation__term {
+  display: grid;
+  gap: 2px;
+  text-align: right;
+}
+.operation__label {
+  font-size: 12px;
+  color: var(--gray-500);
+}
+.operation__value {
+  font-weight: 700;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.operation__sign {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gray-500);
+  padding-bottom: 1px;
+}
+.operation__term--total {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--green-100);
+}
+.operation__term--total .operation__value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--green-700);
+}
+
+@media (max-width: 600px) {
+  .weighings {
+    padding: 12px;
+  }
+  .table th,
+  .table td {
+    padding: 6px 3px;
+  }
+  .table input {
+    min-width: 0;
+    width: 100%;
+    max-width: 80px;
+    padding: 7px 6px;
+  }
+  .table select {
+    min-width: 0;
+    width: 82px;
+    padding: 7px 4px;
+  }
+  .weighings__n {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .only-wide {
+    display: none;
+  }
+  .only-narrow {
+    display: inline;
+  }
+  .weighings__calculation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* On phones the calculation reads top to bottom: kilos, × price, = total. */
+  .operation {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 6px 4px;
+    align-items: center;
+  }
+  .operation__term {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 4px 12px;
+  }
+  .operation__sign {
+    grid-column: 1;
+    text-align: center;
+    padding: 0;
+  }
+  .operation__sign + .operation__term {
+    grid-row: auto;
+  }
+}

@@ -6,11 +6,11 @@
     "schematicCollections": [
       "angular-eslint"
     ],
-    "analytics": "846718a9-f67b-4c5a-96a1-1611d6d72374"
+    "analytics": "10eb2215-b47e-4128-96e2-9b432bc1123e"
   },
   "newProjectRoot": "projects",
   "projects": {
-    "maracuya-web": {
+    "agropesa-web": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -80,10 +80,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "maracuya-web:build:production"
+              "buildTarget": "agropesa-web:build:production"
             },
             "development": {
-              "buildTarget": "maracuya-web:build:development"
+              "buildTarget": "agropesa-web:build:development"
             }
           },
           "defaultConfiguration": "development"

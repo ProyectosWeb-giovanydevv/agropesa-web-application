@@ -4,242 +4,268 @@
 
 # AgroPesa · Frontend
 
-**Compras con pesajes, ventas, fábrica y reportes para comerciantes de fruta.**
-Cada pesa registrada, cada sol en su lugar.
+**Purchases with weighings, sales, factory shrinkage and reports for fruit traders.**
+Every weighing recorded, every sol accounted for.
 
-![Versión](https://img.shields.io/badge/versión-1.0.0-4f1f70)
+![Version](https://img.shields.io/badge/version-1.2.0-4f1f70)
 ![Angular](https://img.shields.io/badge/Angular-22-dd0031?logo=angular&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-6%20estricto-3178c6?logo=typescript&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-Vitest-6e9f18?logo=vitest&logoColor=white)
-![Licencia](https://img.shields.io/badge/licencia-MIT-f6c026)
+![TypeScript](https://img.shields.io/badge/TypeScript-6%20strict-3178c6?logo=typescript&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-Vitest-6e9f18?logo=vitest&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-f6c026)
 
 </div>
 
 ---
 
-## Índice
+## Contents
 
-1. [El problema](#el-problema)
-2. [Funcionalidades](#funcionalidades)
-3. [Capturas](#capturas)
-4. [Tecnologías](#tecnologías)
-5. [Arquitectura](#arquitectura)
-6. [Estructura del proyecto](#estructura-del-proyecto)
-7. [Cómo ejecutarlo](#cómo-ejecutarlo)
-8. [Configuración](#configuración)
-9. [Pruebas y calidad](#pruebas-y-calidad)
-10. [Docker y despliegue](#docker-y-despliegue)
-11. [Glosario del negocio](#glosario-del-negocio)
-12. [Próximos pasos](#próximos-pasos)
-13. [Licencia](#licencia)
+1. [The problem](#the-problem)
+2. [Features](#features)
+3. [Screenshots](#screenshots)
+4. [Tech stack](#tech-stack)
+5. [Architecture](#architecture)
+6. [Project structure](#project-structure)
+7. [Getting started](#getting-started)
+8. [Configuration](#configuration)
+9. [Testing and quality](#testing-and-quality)
+10. [Docker and deployment](#docker-and-deployment)
+11. [Business glossary](#business-glossary)
+12. [Conventions](#conventions)
+13. [Roadmap](#roadmap)
+14. [License](#license)
 
-## El problema
+## The problem
 
-En el acopio de maracuyá el comerciante llega al campo, el agricultor selecciona la fruta en dos calidades (**primera** y **pasa**) y se pesa en varias **pesas** (pesa 1, pesa 2, pesa 3…), en cajas, jabas o sacos. Ese registro suele quedar en un cuaderno, lo que complica:
+When buying passion fruit, the trader goes to the field, the farmer sorts the fruit into two grades
+(**first** grade and **factory** grade, locally called _primera_ and _pasa_) and it is weighed in several
+**weighings** (weighing 1, 2, 3…) in boxes or crates. That record usually lives in a notebook, which makes it hard to:
 
-- hacer cuentas con cada agricultor y demostrar cuánto se pesó;
-- saber cuánta pasa hay guardada y cuánto se pierde (**merma**) hasta venderla a la fábrica;
-- seguir el precio por kilo, que cambia durante la semana.
+- settle accounts with each farmer and prove how much was weighed;
+- know how much factory-grade fruit is stored and how much is lost (**shrinkage**) before it is sold to the factory;
+- follow the price per kilo, which changes during the week.
 
-AgroPesa digitaliza ese proceso de punta a punta. Empezó con maracuyá y está preparada para más frutas.
+AgroPesa digitises that process end to end. It started with passion fruit and is ready for more fruits.
 
-## Funcionalidades
+## Features
 
-| Módulo | Qué hace |
-|---|---|
-| **Inicio** | Precio del día de primera y pasa con % de subida o bajada, mini gráficas, indicadores del mes, gráfico de los últimos 7 días, última compra y venta, accesos directos. |
-| **Registrar compra** | Proveedor, fecha y hora automáticas, precios del día (editables), pesajes de **primera** y **pasa** que empiezan con 5 pesas y crecen solos, totales en vivo. |
-| **Compras** | Historial con filtros por proveedor, fechas, envase y calidad; detalle con todas las pesas; anulación con trazabilidad; **liquidación en PDF/Excel** para el agricultor. |
-| **Precios** | Historial editable del precio por kilo de compra, tendencia y gráfico de evolución. |
-| **Proveedores / Compradores / Fábricas** | Alta, edición, búsqueda, baja y reactivación. |
-| **Registrar venta** | Precio digitado, kilos totales o **pesas por separado** (opcional), total a cobrar automático. |
-| **Fábrica** | Stock de pasa, venta a fábrica que compara **kg almacenados vs. kg vendidos**, merma en kg y %, **días desde el primer recojo**, gráfico de merma por despacho. |
-| **Reportes** | PDF y Excel con logo y colores de la marca: compras con pesajes, resumen de compras, ventas, fábrica y merma. Periodos rápidos o personalizados. |
-| **Mi empresa** | Nombre, RUC, teléfono, dirección y logo que aparecen en cada reporte. |
-| **Acceso** | Correo y contraseña, o **Google**. |
+| Module                             | What it does                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Home**                           | Today's first-grade and factory-grade price with % change, sparklines, monthly KPIs, last 7 days chart, latest purchase and sale, shortcuts.                                                                                                                                                                      |
+| **Register purchase**              | Supplier, date and time (prefilled with now, editable, never in the future), first-grade and factory-grade weighings that start with 5 rows and grow on their own. Each block shows _kilos × price per kg = amount_, and the summary adds both blocks into the amount payable.                                    |
+| **Purchases**                      | History filtered by supplier, dates, container and grade; detail with every weighing; **editing** while its factory grade has not been sold; cancellation with a reason; **farmer settlement in PDF, Excel or JPG image** (ready to share from a phone).                                                          |
+| **Prices**                         | Editable price-per-kilo history per grade, trend and evolution chart.                                                                                                                                                                                                                                             |
+| **Suppliers / Buyers / Factories** | Create, edit, search, deactivate and reactivate.                                                                                                                                                                                                                                                                  |
+| **Register sale**                  | Typed price, total kilos or **separate weighings** (optional), automatic total.                                                                                                                                                                                                                                   |
+| **Factory**                        | Factory-grade stock, factory sales comparing **kg stored vs. kg sold**, an optional **carry-over** (kilos that did not fit in the truck: back to stock for the next delivery, not shrinkage), shrinkage = stored − sold − carry-over in kg and %, **days since the first pick-up**, shrinkage chart per dispatch. |
+| **Reports**                        | PDF and Excel with the company logo and brand colours: purchases with weighings, purchase summary, sales, factory and shrinkage. Quick or custom periods.                                                                                                                                                         |
+| **My company**                     | Business name, RUC, phone, address and logo printed on every report.                                                                                                                                                                                                                                              |
+| **Access**                         | E-mail and password, or **Google**.                                                                                                                                                                                                                                                                               |
 
-## Capturas
+The whole user interface is in Spanish; the source code, comments and documentation are in English.
 
-| Inicio | Registrar compra |
-|---|---|
-| ![Inicio](docs/capturas/inicio.png) | ![Registrar compra](docs/capturas/registrar-compra.png) |
+## Screenshots
 
-| Venta a fábrica con merma | Precios |
-|---|---|
-| ![Venta a fábrica](docs/capturas/venta-fabrica.png) | ![Precios](docs/capturas/precios.png) |
+| Home                               | Register purchase                                            |
+| ---------------------------------- | ------------------------------------------------------------ |
+| ![Home](docs/screenshots/home.png) | ![Register purchase](docs/screenshots/register-purchase.png) |
 
-Liquidación de compra en PDF:
+| Factory sale with shrinkage                        | Prices                                 |
+| -------------------------------------------------- | -------------------------------------- |
+| ![Factory sale](docs/screenshots/factory-sale.png) | ![Prices](docs/screenshots/prices.png) |
 
-<img src="docs/capturas/liquidacion-pdf.png" alt="Liquidación PDF" width="420" />
+Purchase settlement as PDF:
 
-## Tecnologías
+<img src="docs/screenshots/settlement-pdf.png" alt="Settlement PDF" width="420" />
 
-| Uso | Tecnología |
-|---|---|
-| Framework | Angular 22 (componentes *standalone*, señales, *control flow* `@if/@for`, carga diferida de rutas) |
-| Lenguaje | TypeScript 6 en modo estricto + `strictTemplates` |
-| Formularios | Reactive Forms tipados |
-| HTTP | `HttpClient` con interceptores funcionales (JWT y sesión expirada) |
-| PDF | jsPDF + jspdf-autotable (carga diferida) |
-| Excel | ExcelJS (carga diferida) |
-| Login con Google | Google Identity Services |
-| Estilos | SCSS con *design tokens* propios (sin librerías de UI) |
-| Gráficos | SVG propio, sin dependencias |
-| Pruebas | Vitest (integrado en `ng test`) |
-| Calidad | ESLint (angular-eslint) + Prettier |
-| Despliegue | Docker multi-etapa + Nginx · GitHub Actions · GHCR |
+## Tech stack
 
-## Arquitectura
+| Purpose        | Technology                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------- |
+| Framework      | Angular 22 (standalone components, signals, zoneless, `@if/@for` control flow, lazy routes) |
+| Language       | TypeScript 6 in strict mode + `strictTemplates`                                             |
+| Forms          | Typed Reactive Forms                                                                        |
+| HTTP           | `HttpClient` with functional interceptors (JWT and expired session)                         |
+| PDF            | jsPDF + jspdf-autotable (lazy loaded)                                                       |
+| Excel          | ExcelJS (lazy loaded)                                                                       |
+| Google sign-in | Google Identity Services                                                                    |
+| Styles         | SCSS with custom design tokens (no UI library)                                              |
+| Charts         | Hand-written SVG, no dependencies                                                           |
+| Tests          | Vitest (through `ng test`)                                                                  |
+| Quality        | ESLint (angular-eslint) + Prettier, TSDoc on every exported symbol                          |
+| Deployment     | Multi-stage Docker + Nginx · GitHub Actions · GHCR                                          |
 
-El frontend refleja los **contextos delimitados** del backend (monolito modular con DDD) y usa **puertos y adaptadores**:
+## Architecture
+
+The frontend mirrors the backend **bounded contexts** (modular monolith with DDD) and uses **ports and adapters**:
 
 ```mermaid
 flowchart LR
-  subgraph UI["Presentación (pages)"]
-    P1[Registrar compra]
-    P2[Ventas / Fábrica]
-    P3[Reportes]
+  subgraph UI["Presentation (pages)"]
+    P1[Register purchase]
+    P2[Sales / Factory]
+    P3[Reports]
   end
-  subgraph APP["Aplicación"]
-    S1[StockPasaService]
-    S2[ExportadorReportes]
-    S3[AuthStore / EmpresaStore]
+  subgraph APP["Application"]
+    S1[FactoryStockService]
+    S2[ReportExporter]
+    S3[AuthStore / CompanyStore]
   end
-  subgraph DOM["Dominio (funciones puras)"]
-    D1[Compra · Pesaje · Precio]
-    D2[Venta · Merma]
+  subgraph DOM["Domain (pure functions)"]
+    D1[Purchase · Weighing · Price]
+    D2[Sale · Shrinkage]
   end
-  subgraph PORTS["Puertos (clases abstractas)"]
-    R1[CompraRepository]
-    R2[VentaRepository]
-    R3[ProveedorRepository …]
+  subgraph PORTS["Ports (abstract classes)"]
+    R1[PurchaseRepository]
+    R2[SaleRepository]
+    R3[SupplierRepository …]
   end
-  subgraph INFRA["Adaptadores"]
-    H[HTTP + traductores DTO → dominio<br/>capa anticorrupción]
+  subgraph INFRA["Adapters"]
+    H[HTTP + DTO → domain mappers<br/>anti-corruption layer]
     M[Demo · localStorage]
   end
   UI --> APP --> DOM
   UI --> PORTS
   APP --> PORTS
-  PORTS -.implementa.-> H
-  PORTS -.implementa.-> M
-  H --> API[(API Spring Boot)]
+  PORTS -.implemented by.-> H
+  PORTS -.implemented by.-> M
+  H --> API[(Spring Boot API)]
 ```
 
-Decisiones clave:
+Key decisions:
 
-- **Dominio puro**: totales, merma, validaciones y filtros son funciones sin Angular, fáciles de probar.
-- **Capa anticorrupción**: cada `infrastructure/*.repositories.ts` traduce el JSON del backend al modelo del frontend (también tolera alias como `JAVA → JABA` o `PASA → FABRICA`). La UI nunca ve DTOs.
-- **Inyección por puerto**: `core/providers.ts` elige el adaptador HTTP o el demo con `useMock`, sin tocar pantallas.
-- **Patrón Strategy en reportes**: las pantallas arman un `DocumentoReporte` neutro y los renderizadores PDF y Excel lo dibujan.
-- **Rendimiento**: rutas con carga diferida y librerías pesadas (jsPDF, ExcelJS) cargadas solo al exportar. Paquete inicial ≈ 86 kB comprimido.
+- **Pure domain**: totals, shrinkage, validations and filters are plain functions with no Angular, easy to test.
+- **Anti-corruption layer**: each `infrastructure/*.repositories.ts` maps the backend JSON into the frontend model.
+  The UI never sees DTOs, so a backend rename is fixed in one place.
+- **Injection by port**: `core/providers.ts` binds the HTTP or the demo adapter through `useMock`, without touching screens.
+- **Strategy pattern for reports**: screens build a neutral `ReportDocument` and the PDF and Excel renderers draw it.
+- **Performance**: lazy routes, and heavy libraries (jsPDF, ExcelJS) are loaded only when exporting.
 
-## Estructura del proyecto
+## Project structure
 
 ```
 src/app
-├── core/                 Sesión, interceptores, errores, empresa, título, DI de adaptadores
+├── core/                 Session, interceptors, errors, company, catalog, config, adapter DI
 ├── shared/
-│   ├── domain/           Calidad, envase, pesaje, números, fechas, contacto
-│   ├── infrastructure/   Repositorios genéricos de contactos (HTTP y demo)
-│   ├── pipes/            soles, kg, fechaHora, calidad, envase
-│   └── ui/               Íconos, editor de pesajes, gráfico de precios, logo
-├── layout/               Shell con barra lateral plegable
+│   ├── domain/           Grade, container, weighing, numbers, dates, ID documents, partner
+│   ├── infrastructure/   Generic partner repositories (HTTP and demo), shared DTOs
+│   ├── pipes/            soles, kg, dateTime, grade, container
+│   └── ui/               Icons, weighings editor, price chart, logo, validators
+├── layout/               Shell with a collapsible sidebar
 └── features/
-    ├── auth/             Login, registro, botón de Google
-    ├── inicio/           Resumen del negocio
-    ├── compras/          domain · infrastructure · pages (registrar, lista, precios)
-    ├── ventas/           domain · infrastructure · pages (registrar, lista)
-    ├── fabrica/          Stock de pasa y merma
-    ├── contactos/        Proveedores, compradores y fábricas
-    ├── reportes/         application (documento, PDF, Excel) · pages
-    └── empresa/          Datos y logo
+    ├── auth/             Login, sign-up, Google button
+    ├── home/             Business dashboard
+    ├── purchases/        domain · infrastructure · pages (register, list, prices)
+    ├── sales/            domain · infrastructure · pages (register, list)
+    ├── factory/          Factory-grade stock and shrinkage
+    ├── partners/         Suppliers, buyers and factories
+    ├── reports/          application (document, PDF, Excel) · pages
+    └── company/          Company data and logo
 ```
 
-## Cómo ejecutarlo
+## Getting started
 
-Requisitos: **Node.js 22 LTS o superior** y npm 10+.
+Requirements: **Node.js 22 LTS or later** and npm 10+.
 
 ```bash
 npm install
-npm start            # http://localhost:4200, conectado al backend en el puerto 8080
+npm start            # http://localhost:4200, connected to the backend on port 8080
 ```
 
-Sin backend, pon `useMock: true` en `environment.development.ts` (modo demo): puedes registrarte y probar todo y los datos se guardan en tu navegador.
+Without a backend, set `useMock: true` in `environment.development.ts` (demo mode): you can sign up and try
+everything, and the data is stored in your browser.
 
-## Configuración
+## Configuration
 
-Solo hay dos entornos en `src/environments/`, igual que los perfiles del backend:
+There are only two environments in `src/environments/`, matching the backend profiles:
 
-- `environment.development.ts`: desarrollo (`npm start`), va con el perfil `dev` del backend (`application-dev.properties`).
-- `environment.ts`: producción (`npm run build`), va con el perfil `prod` (`application-prod.properties`).
+- `environment.development.ts`: development (`npm start`), pairs with the backend `dev` profile (`application-dev.properties`).
+- `environment.ts`: production (`npm run build`), pairs with the `prod` profile (`application-prod.properties`).
 
-| Clave | Desarrollo | Producción | Descripción |
-|---|---|---|---|
-| `apiUrl` | `http://localhost:8080/api/v1` | `/api/v1` | URL base del API (versión 1) |
-| `endpoints` | `/compras`, `/ventas`, … | iguales | Path de cada contexto, debajo de `apiUrl` |
-| `useMock` | `false` | `false` | `true` = modo demo sin backend |
-| `googleClientId` | `''` | `''` | Client ID de Google (vacío = botón demo) |
+| Key              | Development                    | Production | Description                            |
+| ---------------- | ------------------------------ | ---------- | -------------------------------------- |
+| `apiUrl`         | `http://localhost:8080/api/v1` | `/api/v1`  | API base URL (version 1)               |
+| `endpoints`      | `/purchases`, `/sales`, …      | same       | Path of each context, below `apiUrl`   |
+| `useMock`        | `false`                        | `false`    | `true` = demo mode without a backend   |
+| `googleClientId` | `''`                           | `''`       | Google Client ID (empty = demo button) |
 
-**Conectar el backend**: levanta el backend con el perfil `dev` y ejecuta `npm start`. El contrato es el `API.md` del backend (y Swagger en `http://localhost:8080/swagger-ui.html`).
+Repositories never hard-code URLs: they call `endpointUrl('purchases')` (`src/app/core/config/api.ts`).
 
-**Google**: en Google Cloud Console crea un *OAuth Client ID* de tipo *Aplicación web*, agrega `http://localhost:4200` como origen autorizado y pega el ID en `googleClientId`.
+**Connecting the backend**: start the backend with the `dev` profile and run `npm start`. The contract is the
+backend `API.md` (and Swagger at `http://localhost:8080/swagger-ui.html`).
 
-**Nombre de la app**: se cambia en un solo lugar, `src/app/core/app-info.ts`.
+**Google**: in Google Cloud Console create an _OAuth Client ID_ of type _Web application_, add
+`http://localhost:4200` as an authorised origin and paste the ID into `googleClientId`.
 
-## Pruebas y calidad
+**App name**: changed in a single place, `src/app/core/app-info.ts`.
+
+## Testing and quality
 
 ```bash
-npm run lint           # ESLint: Angular, TypeScript y accesibilidad de plantillas
+npm run lint           # ESLint: Angular, TypeScript and template accessibility rules
 npm run format:check   # Prettier
-npm test               # pruebas unitarias (Vitest)
-npm run build          # compilación de producción
+npm test               # unit tests (Vitest)
+npm run build          # production build
 ```
 
-- TypeScript estricto, `noUnusedLocals`, `noImplicitReturns`, `strictTemplates` y diagnósticos extendidos tratados como **error**.
-- Pruebas de las reglas de negocio: totales por calidad, redondeo, normalización de pesas, filtros, merma y días almacenados.
-- Montos con redondeo a 2 decimales seguro (`0.1 + 0.2 = 0.3`).
-- Reglas de negocio validadas en formulario **y** en dominio: no hay kilos, envases ni precios negativos; RUC con prefijo válido (10, 15, 16, 17, 20) y **dígito verificador** de SUNAT; DNI de 8 dígitos; documentos y nombres sin duplicados.
+- Strict TypeScript, `noUnusedLocals`, `noImplicitReturns`, `strictTemplates`, and extended diagnostics treated as **errors**.
+- Business rule tests: totals per grade, rounding, weighing normalisation, filters, shrinkage, days in storage and API mappers.
+- Safe 2-decimal rounding for amounts (`0.1 + 0.2 = 0.3`).
+- Business rules are validated in the form **and** in the domain: no negative kilos, containers or prices; RUC with a
+  valid prefix (10, 15, 16, 17, 20) and SUNAT **check digit**; 8-digit DNI; no duplicated documents or names.
 
-## Docker y despliegue
+## Docker and deployment
 
-La imagen se construye en dos etapas: Node compila (y corre las pruebas) y **Nginx** sirve los archivos. Nginx también reenvía `/api/` al backend, así el navegador habla con un solo origen y no hace falta CORS.
+The image is built in two stages: Node compiles (and runs the tests) and **Nginx** serves the files. Nginx also
+forwards `/api/` to the backend, so the browser talks to a single origin and no CORS is needed.
 
 ```bash
-docker build -t agropesa-frontend:1.0.0 .
-docker run -p 4200:80 -e BACKEND_URL=http://host.docker.internal:8080 agropesa-frontend:1.0.0
-# o
+docker build -t agropesa-frontend:1.2.0 .
+docker run -p 4200:80 -e BACKEND_URL=http://host.docker.internal:8080 agropesa-frontend:1.2.0
+# or
 docker compose up --build
 ```
 
-| Variable | Por defecto | Descripción |
-|---|---|---|
-| `BACKEND_URL` | `http://backend:8080` | Dirección del backend dentro de la red de Docker |
+| Variable      | Default               | Description                               |
+| ------------- | --------------------- | ----------------------------------------- |
+| `BACKEND_URL` | `http://backend:8080` | Backend address inside the Docker network |
 
-**Integración continua** (`.github/workflows/ci.yml`): en cada *push* y *pull request* corre lint, formato, pruebas y compilación; en cada *push* a `main` o etiqueta `v*` publica la imagen en GitHub Container Registry (`ghcr.io/<usuario>/agropesa-frontend`). Dependabot mantiene al día npm, Actions y la imagen base.
+**Continuous integration** (`.github/workflows/ci.yml`): every push and pull request runs lint, format, tests and
+build; every push to `main` or `v*` tag publishes the image to GitHub Container Registry
+(`ghcr.io/<owner>/agropesa-frontend`). Dependabot keeps npm, Actions and the base image up to date.
 
-> Si frontend y backend viven en el mismo repositorio, mueve `.github/` a la raíz y agrega `working-directory: Frontend` a los pasos de npm y `context: Frontend` al paso de Docker.
+> If frontend and backend live in the same repository, move `.github/` to the root and add
+> `working-directory: Frontend` to the npm steps and `context: Frontend` to the Docker step.
 
-## Glosario del negocio
+## Business glossary
 
-| Término | Significado |
-|---|---|
-| **Primera** | Fruta de mejor calidad; se recoge en caja o jaba. |
-| **Pasa** | Fruta de segunda; se vende a la **fábrica**. |
-| **Pesa / pesaje** | Cada pesada en la balanza durante una compra. |
-| **Jaba** | Envase de plástico para transportar fruta. |
-| **Merma** | Kilos perdidos entre la compra y la venta (deshidratación, descarte). |
-| **Liquidación** | Documento con todas las pesas y el total a pagar al agricultor. |
+| Code term       | UI term (Spanish) | Meaning                                                                                                          |
+| --------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `FIRST` grade   | Primera           | Best-quality fruit; collected in boxes or crates.                                                                |
+| `FACTORY` grade | Pasa              | Second-grade fruit; sold to a **factory**.                                                                       |
+| Weighing        | Pesa / pesaje     | Each reading on the scale during a purchase.                                                                     |
+| `CRATE` / `BOX` | Jaba / caja       | Containers used to carry fruit.                                                                                  |
+| Shrinkage       | Merma             | Kilos lost between purchase and sale (dehydration, discards).                                                    |
+| Carry-over      | Sobrante          | Factory-grade kilos left out of a factory delivery; they return to pending stock as a lot and are not shrinkage. |
+| Settlement      | Liquidación       | Document with every weighing and the amount payable to the farmer.                                               |
+| Partner         | Socio             | Supplier (farmer), buyer (merchant) or factory.                                                                  |
 
-## Próximos pasos
+## Conventions
 
-- Instalar como PWA y registrar compras **sin internet** en el campo, sincronizando al volver.
-- Adelantos y saldos por agricultor (cuenta corriente).
-- Registro de gastos (flete, estibadores, envases) para calcular la ganancia real.
-- Varias frutas y varios usuarios con roles.
+- Code, file names, comments and documentation in **English**; everything the user sees in **Spanish**.
+- Files in `kebab-case`, classes in `PascalCase`, functions and variables in `camelCase`, constants in `UPPER_SNAKE_CASE`.
+- Every exported symbol has a TSDoc comment.
+- See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow.
 
-## Licencia
+## Roadmap
 
-Distribuido bajo la licencia MIT. Ver [`LICENSE`](LICENSE).
+- Install as a PWA and record purchases **offline** in the field, syncing on return.
+- Advances and balances per farmer (current account).
+- Expense tracking (freight, loaders, containers) to compute the real profit.
+- More fruits and multiple users with roles.
+- Internationalisation (i18n) to switch the UI language.
 
-Consulta también el [`CHANGELOG`](CHANGELOG.md) y la guía para [contribuir](CONTRIBUTING.md).
+## License
+
+Distributed under the MIT License. See [`LICENSE`](LICENSE).
+
+See also the [`CHANGELOG`](CHANGELOG.md) and the [contributing guide](CONTRIBUTING.md).
