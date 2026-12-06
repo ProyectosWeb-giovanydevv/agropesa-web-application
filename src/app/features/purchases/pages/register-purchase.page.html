@@ -1,0 +1,208 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      @if (editingId) {
+        <h1 class="page__title">Editar compra</h1>
+        <p class="page__subtitle">
+          @if (editingCode(); as code) {
+            Compra {{ code }}: corrige los datos y guarda los cambios; los totales se recalculan
+            solos.
+          } @else {
+            Cargando la compra…
+          }
+        </p>
+      } @else {
+        <h1 class="page__title">Registrar compra</h1>
+        <p class="page__subtitle">
+          Pesa la primera y la pasa del agricultor; los totales se calculan solos.
+        </p>
+      }
+    </div>
+    <a class="btn btn--secondary" routerLink="/purchases"><app-icon name="list" /> Ver compras</a>
+  </div>
+
+  @if (registered(); as purchase) {
+    <div class="card success">
+      <div class="success__icon"><app-icon name="check" [size]="28" /></div>
+      <div class="success__text">
+        <h2>Compra {{ purchase.code }} guardada</h2>
+        <p>
+          {{ purchase.supplierName }} · {{ purchase.dateTime | dateTime }} ·
+          {{ summary().kilos | kg }} · <strong>{{ summary().total | soles }}</strong>
+        </p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn--secondary" (click)="exportAs('pdf')">
+          <app-icon name="pdf" /> Liquidación PDF
+        </button>
+        <button type="button" class="btn btn--secondary" (click)="exportAs('excel')">
+          <app-icon name="excel" /> Excel
+        </button>
+        <button type="button" class="btn btn--secondary" (click)="exportAs('jpg')">
+          <app-icon name="image" /> Imagen JPG
+        </button>
+        <button type="button" class="btn btn--primary" (click)="newPurchase()">
+          <app-icon name="plus" /> Nueva compra
+        </button>
+      </div>
+    </div>
+  } @else if (editingId && loading()) {
+    <div class="card text-muted">Cargando la compra…</div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate class="purchase">
+      <div class="purchase__main">
+        <div class="card">
+          <div class="card__title">Datos de la compra</div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Proveedor (agricultor)</span>
+              <select class="input" formControlName="supplierId">
+                <option value="" disabled>{{ loading() ? 'Cargando…' : 'Selecciona…' }}</option>
+                @for (p of suppliers(); track p.id) {
+                  <option [value]="p.id">{{ p.name }}</option>
+                }
+              </select>
+              @if (form.controls.supplierId.touched && form.controls.supplierId.invalid) {
+                <small class="field__error">Elige un proveedor.</small>
+              }
+              @if (!loading() && suppliers().length === 0) {
+                <small class="field__help"
+                  >No hay proveedores. <a routerLink="/suppliers">Registra uno</a>.</small
+                >
+              }
+            </label>
+            <label class="field">
+              <span>Fecha y hora</span>
+              <input
+                class="input"
+                type="datetime-local"
+                formControlName="dateTime"
+                [max]="maxDateTime()"
+              />
+              @if (form.controls.dateTime.touched && form.controls.dateTime.hasError('required')) {
+                <small class="field__error">Indica la fecha y hora.</small>
+              } @else if (form.controls.dateTime.hasError('future')) {
+                <small class="field__error"
+                  >La fecha y hora no puede ser posterior a la actual.</small
+                >
+              } @else {
+                <small class="field__help">Puedes cambiarla si la compra fue antes.</small>
+              }
+            </label>
+          </div>
+          <p class="field__help prices-help">
+            Primera y pasa tienen precios distintos: cada bloque trae el precio del día de la
+            pantalla <a routerLink="/prices">Precios</a> y puedes cambiarlo solo para esta compra.
+          </p>
+        </div>
+
+        <app-weighings-editor
+          heading="Primera"
+          tone="first"
+          [rows]="form.controls.first"
+          [containers]="firstGradeContainers"
+          defaultContainer="BOX"
+          [amount]="summary().first.amount"
+          [price]="prices().first"
+          totalLabel="Total primera"
+        >
+          <label class="field" precio>
+            <span>Precio de primera (S/ por kg)</span>
+            <input
+              class="input"
+              type="number"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+              formControlName="firstGradePrice"
+            />
+          </label>
+        </app-weighings-editor>
+        <app-weighings-editor
+          heading="Pasa (para fábrica)"
+          tone="factory"
+          [rows]="form.controls.factory"
+          defaultContainer="CRATE"
+          [amount]="summary().factory.amount"
+          [price]="prices().factory"
+          totalLabel="Total pasa"
+        >
+          <label class="field" precio>
+            <span>Precio de pasa (S/ por kg)</span>
+            <input
+              class="input"
+              type="number"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+              formControlName="factoryGradePrice"
+            />
+          </label>
+        </app-weighings-editor>
+
+        <div class="card">
+          <label class="field">
+            <span>Observación (opcional)</span>
+            <textarea
+              class="input"
+              rows="2"
+              formControlName="notes"
+              placeholder="Ej.: fruta con algo de humedad"
+            ></textarea>
+          </label>
+        </div>
+      </div>
+
+      <aside class="purchase__summary card">
+        <div class="card__title">Total a pagar</div>
+        <p class="text-muted text-sm summary__help">
+          Primera y pasa se pagan a precios distintos; aquí se suman los dos.
+        </p>
+        <dl class="summary">
+          <div class="summary__row summary__row--first">
+            <dt>
+              Primera
+              <span>{{ summary().first.kilos | kg }} × {{ prices().first | soles }}</span>
+            </dt>
+            <dd>{{ summary().first.amount | soles }}</dd>
+          </div>
+          <div class="summary__sign" aria-hidden="true">+</div>
+          <div class="summary__row summary__row--factory">
+            <dt>
+              Pasa
+              <span>{{ summary().factory.kilos | kg }} × {{ prices().factory | soles }}</span>
+            </dt>
+            <dd>{{ summary().factory.amount | soles }}</dd>
+          </div>
+        </dl>
+        <div class="summary__total">
+          <span>= Total a pagar</span>
+          <strong class="total-large">{{ summary().total | soles }}</strong>
+        </div>
+        <div class="summary__weight text-sm">
+          <span>Kilaje total</span>
+          <span>{{ summary().kilos | kg }} · {{ summary().containers }} envases</span>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block save" [disabled]="saving()">
+          @if (saving()) {
+            <span class="loading"></span>
+          }
+          {{ editingId ? 'Guardar cambios' : 'Guardar compra' }}
+        </button>
+      </aside>
+
+      <!-- On phones and tablets the summary sits at the bottom: this bar keeps the total always visible. -->
+      <div class="bar-total" aria-hidden="true">
+        <div>
+          <span class="text-muted text-sm"
+            >{{ summary().first.amount | soles }} + {{ summary().factory.amount | soles }} =</span
+          >
+          <strong class="bar-total__amount">{{ summary().total | soles }}</strong>
+        </div>
+        <button type="submit" class="btn btn--primary" [disabled]="saving()" tabindex="-1">
+          Guardar
+        </button>
+      </div>
+    </form>
+  }
+</div>

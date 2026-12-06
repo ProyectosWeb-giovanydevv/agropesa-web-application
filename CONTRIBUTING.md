@@ -1,60 +1,63 @@
-# Cómo contribuir
+# Contributing
 
-¡Gracias por querer mejorar AgroPesa! Esta guía explica cómo proponer cambios en el frontend.
+Thanks for helping improve AgroPesa! This guide explains how to propose changes to the frontend.
 
-## Preparar el entorno
+## Setting up
 
-1. Instala Node.js 22 LTS o superior.
-2. Clona el repositorio e instala dependencias:
+1. Install Node.js 22 LTS or later.
+2. Clone the repository and install the dependencies:
    ```bash
    npm install
    ```
-3. Arranca en modo demo (no necesita backend):
+3. Start the app (set `useMock: true` in `environment.development.ts` to run it without a backend):
    ```bash
    npm start
    ```
 
-## Flujo de trabajo
+## Workflow
 
-1. Crea una rama desde `main` con un nombre descriptivo:
-   - `feat/registro-de-mermas`
-   - `fix/total-de-pesajes`
+1. Create a branch from `main` with a descriptive name:
+   - `feat/shrinkage-log`
+   - `fix/weighings-total`
    - `docs/readme`
-2. Haz commits pequeños siguiendo [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/):
-   - `feat: agrega filtro por calidad en ventas`
-   - `fix: corrige el redondeo del total a pagar`
-   - `docs: explica cómo conectar el backend`
+2. Make small commits following [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+   - `feat: add grade filter to sales`
+   - `fix: correct rounding of the amount payable`
+   - `docs: explain how to connect the backend`
    - `refactor:`, `test:`, `chore:`, `style:`
-3. Antes de abrir el Pull Request, verifica que todo pase (la integración continua corre lo mismo y bloquea el merge si algo falla):
+3. Before opening the pull request, make sure everything passes (CI runs the same checks and blocks the merge on failure):
    ```bash
-   npm run lint             # ESLint (reglas de Angular, TypeScript y accesibilidad)
-   npm run format:check     # formato con Prettier (npm run format lo corrige)
-   npm test                 # pruebas unitarias
-   npm run build            # compilación de producción sin errores ni advertencias
+   npm run lint             # ESLint (Angular, TypeScript and accessibility rules)
+   npm run format:check     # Prettier formatting (npm run format fixes it)
+   npm test                 # unit tests
+   npm run build            # production build with no errors or warnings
    ```
-4. Abre el Pull Request describiendo qué cambia, por qué y cómo probarlo. Agrega capturas si cambia la interfaz.
-5. Actualiza `CHANGELOG.md` en la sección `[Sin publicar]`.
+4. Open the pull request describing what changes, why, and how to test it. Add screenshots if the UI changes.
+5. Update `CHANGELOG.md` under `[Unreleased]`.
 
-## Reglas del código
+## Code rules
 
-- **TypeScript estricto**: no uses `any`, `@ts-ignore` ni `!` para silenciar errores.
-- **Arquitectura**: respeta las capas de cada módulo.
-  - `domain/`: modelos y reglas de negocio como funciones puras. No importa Angular ni HTTP.
-  - `infrastructure/`: adaptadores (HTTP y demo) y traducción DTO ↔ dominio. Si el backend cambia un nombre de campo, se corrige solo aquí.
-  - `pages/`: componentes de pantalla. Usan los puertos (`ProveedorRepository`, `CompraRepository`…), nunca `HttpClient` directamente.
-- Componentes *standalone* con `ChangeDetectionStrategy.OnPush` y señales (`signal`, `computed`).
-- Textos de la interfaz en español claro, pensados para quien trabaja en el campo.
-- Montos y kilos siempre con `redondear2` / `sumar` para evitar errores de coma flotante.
-- Agrega o actualiza pruebas cuando cambies reglas de negocio (`*.spec.ts`).
+- **Language**: code, identifiers, file names, comments and documentation in **English**. Every text the user sees
+  (labels, messages, toasts, report content) stays in **Spanish**.
+- **Documentation**: every exported symbol has a TSDoc comment (`/** … */`) that explains *what* and, when it is not
+  obvious, *why*.
+- **Strict TypeScript**: no `any`, `@ts-ignore` or `!` to silence errors.
+- **Architecture**: respect the layers of each feature.
+  - `domain/`: models and business rules as pure functions. No Angular or HTTP imports.
+  - `infrastructure/`: adapters (HTTP and demo) and DTO ↔ domain mapping. If the backend renames a field, it is fixed here only.
+  - `pages/`: screen components. They use the ports (`SupplierRepository`, `PurchaseRepository`…), never `HttpClient` directly.
+- Standalone components with `ChangeDetectionStrategy.OnPush` and signals (`signal`, `computed`).
+- Amounts and kilos always go through `round2` / `sum` to avoid floating-point errors.
+- Add or update tests whenever business rules change (`*.spec.ts`).
 
-## Versionado
+## Versioning
 
-Se usa [Versionado Semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
+The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
-- PARCHE: correcciones sin cambios visibles de comportamiento.
-- MENOR: funciones nuevas compatibles.
-- MAYOR: cambios que rompen compatibilidad (por ejemplo, con el contrato de la API).
+- PATCH: fixes with no visible behaviour change.
+- MINOR: new backwards-compatible features.
+- MAJOR: breaking changes (for example, to the API contract).
 
-## Reportar errores
+## Reporting bugs
 
-Abre un *issue* con: qué hiciste, qué esperabas, qué pasó, navegador y capturas si es posible.
+Open an issue with: what you did, what you expected, what happened, browser, and screenshots if possible.

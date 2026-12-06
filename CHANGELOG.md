@@ -1,58 +1,139 @@
 # Changelog
 
-Todos los cambios importantes de este proyecto se documentan en este archivo.
+All notable changes to this project are documented in this file.
 
-El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [1.2.0] - 2026-12-06
+
+Purchases: editable date and time, editing after registering and settlement as an image. Factory sales: carry-over
+(«sobrante») for the next delivery.
+
+### Added
+
+- **Carry-over in factory sales** («Sobrante para la próxima entrega (kg)», optional): the factory-grade kilos of the
+  selected lots that did not fit in the truck. They do not count as shrinkage and go back to pending factory stock.
+  - Domain: `SaleOrigin.carriedOverKilos`; shrinkage = kg stored − kg sold − carry-over (never negative), percentage
+    on the kg stored (235.5 − 200 − 30 = 5.5 kg, 2.34 %). Validation: carry-over ≥ 0 and below the kg stored.
+    `Sale.editable` and `saleLockReason()`: a sale whose carry-over was already sold cannot be cancelled.
+  - HTTP adapters: `carriedOverKilograms` sent in the factory-sale body and read from `SaleDto`; `editable` mapped;
+    pending lots with `carryOver: true` (no supplier) become `FactoryLot` with `carryOver`, `sourceSaleCode` and the
+    label «Sobrante de la venta VF-00000X». Backend 422 codes (`CARRY_OVER_TOO_LARGE`, `CARRY_OVER_WITHOUT_LOTS`,
+    `CARRY_OVER_ALREADY_SOLD`, `OWN_CARRY_OVER`) show their Spanish `detail` as is.
+  - Register factory sale: the new field with its help text, carry-over lots in the lot selector with a «Sobrante»
+    badge, and the live summary explained: «Almacenado X kg − Vendido Y kg − Sobrante Z kg = Merma W kg (P %)».
+  - Factory page, factory sale list and the sale and factory/shrinkage reports (PDF, Excel and JPG): «Sobrante»
+    column and total wherever shrinkage is shown, and the formula in the report explanation lines. «Anular» is
+    disabled, with the reason, for a sale whose carry-over was already sold.
+  - Demo adapters: store the carry-over, expose it as a pending lot until another factory sale includes it, block
+    cancelling a sale whose carry-over was sold (`CARRY_OVER_ALREADY_SOLD`), and number factory sales `VF-`.
+
+- **Editable date and time** on the register purchase screen («Fecha y hora»), prefilled with the current local
+  date and time. A date-time in the future is rejected by the form and by the domain rule. Sent to the backend as
+  the optional `dateTime` field (`yyyy-MM-ddTHH:mm:ss`, local Lima time, no zone); the demo adapter stores it too.
+- **Edit a purchase** at `/purchases/:id/edit`: the register screen in edit mode («Editar compra», «Guardar
+  cambios») with the supplier, date and time, prices and the weighings of both blocks prefilled.
+  `PurchaseRepository.update()` (HTTP `PUT /purchases/{id}` with the same body as `POST`; demo adapter in the
+  browser). The purchase detail shows «Editar» only for purchases that are not cancelled and whose factory grade
+  has not been sold; otherwise it shows the reason.
+- **Settlement as a JPG image** («Imagen JPG») after saving a purchase and in the purchase detail: a third renderer
+  of `ReportDocument` (next to PDF and Excel) drawn on a canvas about 1080 px wide, legible on a phone. No new
+  dependency.
+
+- **JPG download on the reports screen** («Descargar imagen JPG»), next to PDF and Excel.
+
+### Fixed
+
+- The settlement of a cancelled purchase showed its status in English; it now reads «Anulada».
+- Partner screens use the right Spanish gender: «Nueva fábrica», «Registra tu primera fábrica.», «Fábrica
+  registrada.» (each context has its own `newLabel`, `firstLabel` and `registeredLabel`).
+- JPG reports: column widths now follow their content and every cell of a table uses the same font size, so wide
+  tables (such as the factory report with «Sobrante») no longer cut values or overlap header titles. A last odd
+  highlight card takes the whole row.
+- PDF reports: the minus sign «−» in explanation lines is drawn as «-» (the standard PDF fonts cannot draw it).
+- The factory report shows the shrinkage % with two decimals in the highlight too, like the table.
+
+## [1.1.0] - 2026-12-04
+
+Professional English codebase. The user interface stays entirely in Spanish.
+
+### Changed
+
+- **Code in English**: every folder, file, class, function, variable, route, CSS class, storage key and error code
+  renamed to English (e.g. `features/compras` → `features/purchases`, `CompraRepository` → `PurchaseRepository`,
+  `/compras/nueva` → `/purchases/new`, grades `FIRST` / `FACTORY`, containers `BOX` / `CRATE`).
+- **Comments and documentation in English**, with TSDoc on every exported symbol. README, CONTRIBUTING, API notes,
+  CI workflow, Docker and Nginx comments, issue and pull request templates translated.
+- Project renamed from `maracuya-web` to `agropesa-web` (build output `dist/agropesa-web`).
+- `urlApi()` renamed to `endpointUrl()`.
+- Screenshots moved to `docs/screenshots/`.
+- **HTTP adapters aligned with backend v1.1.0** (English contract): `kilograms`, `customerId`, `sortOrder`,
+  `POST /{id}/cancel` with `{ reason }`, `/products/{id}/grades`, `/grades/{id}/prices`, `/auth/register`. Tested
+  end to end against the real backend and PostgreSQL.
+
+### Unchanged
+
+- Every text the user sees (screens, messages, PDF and Excel reports) is still in Spanish.
 
 ## [1.0.1] - 2026-12-04
 
-Adaptadores HTTP alineados con el contrato real del backend (`API.md` y `openapi.json` del backend).
+HTTP adapters aligned with the real backend contract (backend `API.md` and `openapi.json`).
 
-### Cambiado
+### Changed
 
-- **Calidades** leídas del catálogo (`/productos/{id}/calidades`); la pasa se reconoce por `destinoFabrica`, nunca por el nombre.
-- **Envases**: solo caja o jaba (`TipoEnvase`).
-- **Compras**: se envían por líneas de calidad (`lineas[].pesajes`), sin fecha ni totales (los pone el servidor); listas paginadas.
-- **Anular** compras y ventas pide un motivo; una compra cuya pasa ya se vendió a una fábrica no se puede anular.
-- **Precios**: se registran por calidad y se corrigen con `PUT /precios/{id}`; ya no se pueden borrar.
-- **Proveedores, compradores y fábricas**: baja y reactivación con `PATCH /{id}/baja` y `/{id}/reactivar`; compradores y fábricas usan sus propios recursos.
-- **Ventas a fábrica** por `/fabrica/ventas` con los lotes (líneas de pasa) elegidos; el stock de pasa sale de `/fabrica/pendiente`.
-- **Login y registro** con `contrasenia`; la contraseña pide al menos una letra y un número. Primer ingreso con Google lleva a completar los datos de la empresa.
-- **Logo** subido como archivo (`multipart`, campo `archivo`) y leído como imagen.
-- **Errores** del servidor (`ProblemDetail`): se muestra `detail` y se usa `codigo`.
-- Documento de proveedores y compradores acepta también carné de extranjería.
+- **Grades** read from the catalog; the factory grade is recognised by its factory-destination flag, never by its name.
+- **Containers**: box or crate only.
+- **Purchases** are sent as grade lines with their weighings, without date or totals (set by the server); paged lists.
+- **Cancelling** purchases and sales asks for a reason; a purchase whose factory grade was already sold cannot be cancelled.
+- **Prices** are recorded per grade and corrected with a `PUT`; they can no longer be deleted.
+- **Suppliers, buyers and factories**: deactivate and reactivate; buyers and factories use their own resources.
+- **Factory sales** send the chosen factory-grade lots; the factory stock comes from the pending stock endpoint.
+- **Login and sign-up**: the password needs at least one letter and one digit. The first Google sign-in leads to
+  completing the company data.
+- **Logo** uploaded as a multipart file and read back as an image.
+- **Server errors** (`ProblemDetail`): `detail` is shown and the error code drives the logic.
+- Partner documents also accept the foreigner ID card.
+- **Environments**: API base `…/api/v1` and, below it, the path of each context (`endpoints`); repositories no longer
+  hard-code URLs. Only two environments, development and production, matching the backend `dev` and `prod` profiles.
+- **Register purchase**: the price sits inside each block (first and factory grade) and below its weighings the
+  calculation «kilos × price per kg = total» is shown; the summary adds both. On phones and tablets a sticky bar keeps
+  the total visible.
+- **Register sale**: the summary shows «kilos × price = total to receive».
+- **Farmer settlement** (PDF and Excel): every grade with all its weighings and its calculation, a settlement table
+  and the explained final sum.
+- **Design**: form fields stay aligned even when one has help text; more compact weighings table on phones.
 
-- **Entornos**: base del API `…/api/v1` y, debajo, el path de cada contexto (`endpoints`: auth, empresa, productos, precios, proveedores, compradores, fábricas, compras, ventas, ventas a fábrica, pasa pendiente); los repositorios ya no escriben rutas a mano. Solo dos entornos, desarrollo y producción, alineados con los perfiles `dev` y `prod` del backend. Desarrollo se conecta al backend (`useMock: false`); el modo demo se activa con `useMock: true`.
-- **Registrar compra**: el precio va dentro de cada bloque (Primera y Pasa) y debajo de sus pesas se ve el cálculo «kilos × precio por kg = total»; a la derecha se suman los dos («Primera + Pasa = Total a pagar»). En celular y tablet una barra fija deja el total siempre a la vista.
-- **Registrar venta**: el resumen muestra «kilos × precio = total a recibir»; sin pesas solo se piden los kilos.
-- **Liquidación del agricultor** (PDF y Excel): cada calidad con todas sus pesas y su cálculo, una tabla de liquidación con pesas, envases, kilos, precio e importe, y la suma final explicada.
-- **Diseño**: los campos de los formularios quedan alineados aunque alguno tenga texto de ayuda (p. ej. «Fecha y hora»); tabla de pesas más compacta en celular.
+### Removed
 
-### Quitado
-
-- Campo correo en Mi empresa (el backend no lo guarda).
+- E-mail field in My company (the backend does not store it).
 
 ## [1.0.0] - 2026-12-04
 
-Primera versión estable del frontend.
+First stable frontend release.
 
-### Añadido
+### Added
 
-- **Autenticación**: inicio de sesión con correo y contraseña, registro del administrador con los datos de la empresa (nombre, RUC opcional, teléfono, logo) e inicio de sesión con Google (Google Identity Services).
-- **Inicio**: precio del día de primera y pasa con variación porcentual frente al precio anterior y mini gráfica, indicadores del mes (compras, ventas, diferencia, pasa en stock), gráfico de los últimos 7 días, última compra, última venta y accesos directos.
-- **Menú lateral** con secciones plegables: Compras, Ventas y Fábrica.
-- **Registrar compra**: proveedor, fecha y hora automáticas, precios cargados desde la pantalla de Precios (editables por compra), pesajes separados de **primera** y **pasa** que empiezan con 5 pesas y crecen solos al llenar la última, totales de kilos, envases e importe en tiempo real.
-- **Compras**: historial con filtros por proveedor, rango de fechas, envase y calidad; detalle de cada compra con todas sus pesas; anulación con trazabilidad; liquidación por compra en PDF y Excel.
-- **Precios**: historial editable de precios de compra por calidad, precio vigente con tendencia y gráfico de evolución con tooltip.
-- **Proveedores, Compradores y Fábricas**: alta, edición, búsqueda, baja y reactivación.
-- **Registrar venta**: comprador, precio digitado, total de kilos o pesas por separado (opcional) y total a recibir calculado.
-- **Ventas**: historial con filtros, totales y exportación.
-- **Fábrica**: stock de pasa pendiente de venta, venta a fábrica con comparación de kilos almacenados vs. vendidos, **merma** (kg y %), días desde el primer recojo, merma acumulada y gráfico de merma por despacho.
-- **Reportes** en PDF y Excel con logo y colores de la marca: compras con pesajes, resumen de compras, ventas, y fábrica y merma; periodos rápidos (hoy, semana, mes, 30 días) o personalizados.
-- **Mi empresa**: edición de datos y logo usados en los reportes.
-- **Modo demo** sin backend (datos en el navegador) y adaptadores HTTP listos para el backend Spring Boot.
-- Diseño adaptable a celular, tablet y escritorio.
-- Validaciones de negocio: sin kilos, envases ni precios negativos; RUC con prefijo y dígito verificador de SUNAT; DNI de 8 dígitos; sin documentos duplicados.
-- Pruebas unitarias de las reglas de negocio con Vitest, ESLint (angular-eslint, accesibilidad) y Prettier.
-- Imagen Docker multi-etapa con Nginx (SPA + proxy `/api` al backend), `docker-compose.yml` e integración continua con GitHub Actions (lint, formato, pruebas, compilación y publicación en GHCR), Dependabot y plantillas de *issues* y *pull requests*.
-
+- **Authentication**: e-mail/password login, administrator sign-up with the company data (name, optional RUC,
+  phone, logo) and Google sign-in (Google Identity Services).
+- **Home**: today's price per grade with percentage change and sparkline, monthly KPIs, last 7 days chart, latest
+  purchase and sale, shortcuts.
+- **Sidebar** with collapsible Purchases, Sales and Factory sections.
+- **Register purchase**: supplier, automatic date and time, prices loaded from the Prices screen, separate first-grade
+  and factory-grade weighings that start with 5 rows and grow automatically, live totals.
+- **Purchases**: history with filters, detail with every weighing, cancellation, per-purchase settlement in PDF and Excel.
+- **Prices**: editable price history per grade, current price with trend and evolution chart.
+- **Suppliers, Buyers and Factories**: create, edit, search, deactivate and reactivate.
+- **Register sale**: buyer, typed price, total kilos or separate weighings, calculated total.
+- **Sales**: history with filters, totals and export.
+- **Factory**: pending factory-grade stock, factory sales comparing stored vs. sold kilos, **shrinkage** (kg and %),
+  days since the first pick-up, accumulated shrinkage and chart per dispatch.
+- **Reports** in PDF and Excel with the company logo and brand colours; quick or custom periods.
+- **My company**: company data and logo used in reports.
+- **Demo mode** without a backend (data in the browser) and HTTP adapters for the Spring Boot backend.
+- Responsive design for phones, tablets and desktops.
+- Business validations: no negative kilos, containers or prices; RUC prefix and SUNAT check digit; 8-digit DNI;
+  no duplicated documents.
+- Unit tests with Vitest, ESLint (angular-eslint, accessibility) and Prettier.
+- Multi-stage Docker image with Nginx, `docker-compose.yml`, GitHub Actions CI (lint, format, tests, build and GHCR
+  publishing), Dependabot, and issue and pull request templates.

@@ -8,13 +8,17 @@ import {
   withComponentInputBinding,
   withInMemoryScrolling,
 } from '@angular/router';
-import { TituloStrategy } from './core/titulo.strategy';
+import { PageTitleStrategy } from './core/page-title.strategy';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
-import { PROVEEDORES_DE_DATOS } from './core/providers';
+import { DATA_PROVIDERS } from './core/providers';
 
 registerLocaleData(localeEsPe);
 
+/**
+ * Root application configuration: zoneless change detection, router, HTTP client with the auth
+ * interceptor, and the port → adapter providers.
+ */
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -25,7 +29,7 @@ export const appConfig: ApplicationConfig = {
     ),
     provideHttpClient(withInterceptors([authInterceptor])),
     { provide: LOCALE_ID, useValue: 'es-PE' },
-    { provide: TitleStrategy, useClass: TituloStrategy },
-    ...PROVEEDORES_DE_DATOS,
+    { provide: TitleStrategy, useClass: PageTitleStrategy },
+    ...DATA_PROVIDERS,
   ],
 };

@@ -1,18 +1,20 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-const formato = new Intl.NumberFormat('es-PE', {
+const format = new Intl.NumberFormat('es-PE', {
   style: 'currency',
   currency: 'PEN',
   minimumFractionDigits: 2,
 });
 
-export function formatearSoles(valor: number): string {
-  return formato.format(valor);
+/** Formats an amount in soles (S/ 1,234.56). */
+export function formatSoles(value: number): string {
+  return format.format(value);
 }
 
+/** Formats an amount in soles (S/ 1,234.56). */
 @Pipe({ name: 'soles' })
 export class SolesPipe implements PipeTransform {
-  transform(valor: number | null | undefined): string {
-    return formatearSoles(valor ?? 0);
+  transform(value: number | null | undefined): string {
+    return formatSoles(value ?? 0);
   }
 }

@@ -1,76 +1,81 @@
-import { urlApi } from '../config/api';
+import { endpointUrl } from '../config/api';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { formularioLogo } from '../http/archivos';
+import { logoFormData } from '../http/files';
 import { AuthGateway } from './auth.gateway';
-import { CredencialesLogin, DatosRegistro, Sesion } from './auth.models';
+import { LoginCredentials, SignUpData, Session } from './auth.models';
 
-/** Sesión que devuelve el backend. Se traduce aquí (capa anticorrupción). */
-interface SesionDto {
+/** Session returned by the backend. Mapped here (anti-corruption layer). */
+interface SessionDto {
   readonly token: string;
-  readonly usuario: { readonly id: string; readonly nombre: string; readonly email: string };
-  readonly empresa?: { readonly perfilCompleto?: boolean } | null;
+  readonly user: { readonly id: string; readonly name: string; readonly email: string };
+  readonly company?: { readonly profileComplete?: boolean } | null;
 }
 
-export function sesionDesdeDto(dto: SesionDto): Sesion {
-  if (!dto.token || !dto.usuario) {
+/** Maps the backend authentication response into the app {@link Session}. */
+export function sessionFromDto(dto: SessionDto): Session {
+  if (!dto.token || !dto.user) {
     throw new Error('Respuesta de autenticación inválida del servidor.');
   }
   return {
     token: dto.token,
-    usuario: { id: dto.usuario.id, nombre: dto.usuario.nombre, email: dto.usuario.email },
-    perfilCompleto: dto.empresa?.perfilCompleto ?? true,
+    user: { id: dto.user.id, name: dto.user.name, email: dto.user.email },
+    profileComplete: dto.company?.profileComplete ?? true,
   };
 }
 
-export function registroADto(d: DatosRegistro): unknown {
+/** Maps the sign-up form data into the backend sign-up request body. */
+export function signUpToDto(d: SignUpData): unknown {
   return {
-    nombre: d.nombre,
+    name: d.name,
     email: d.email,
-    contrasenia: d.password,
-    nombreEmpresa: d.empresa.razonSocial,
-    ruc: d.empresa.ruc,
-    telefono: d.empresa.telefono,
-    direccion: null,
+    password: d.password,
+    companyName: d.company.legalName,
+    ruc: d.company.ruc,
+    phone: d.company.phone,
+    address: null,
   };
 }
 
+/** HTTP adapter of {@link AuthGateway} that talks to the backend authentication endpoints. */
 @Injectable()
 export class AuthHttpGateway extends AuthGateway {
   private readonly http = inject(HttpClient);
-  private readonly url = urlApi('auth');
+  private readonly url = endpointUrl('auth');
 
-  async login(c: CredencialesLogin): Promise<Sesion> {
+  async login(c: LoginCredentials): Promise<Session> {
     const dto = await firstValueFrom(
-      this.http.post<SesionDto>(`${this.url}/login`, { email: c.email, contrasenia: c.password }),
+      this.http.post<SessionDto>(`${this.url}/login`, { email: c.email, password: c.password }),
     );
-    return sesionDesdeDto(dto);
+    return sessionFromDto(dto);
   }
 
-  async registrar(datos: DatosRegistro): Promise<Sesion> {
-    const sesion = sesionDesdeDto(
-      await firstValueFrom(this.http.post<SesionDto>(`${this.url}/registro`, registroADto(datos))),
+  async register(data: SignUpData): Promise<Session> {
+    const session = sessionFromDto(
+      await firstValueFrom(this.http.post<SessionDto>(`${this.url}/register`, signUpToDto(data))),
     );
-    // El logo va aparte (multipart). Si falla, la cuenta ya existe: se puede subir luego en Mi empresa.
-    if (datos.empresa.logo) {
+    // The logo is sent separately (multipart). If it fails the account already exists: it can be uploaded later in My company.
+    if (data.company.logo) {
       try {
         await firstValueFrom(
           this.http.put<void>(
-            `${urlApi('empresa')}/logo`,
-            await formularioLogo(datos.empresa.logo),
-            { headers: { Authorization: `Bearer ${sesion.token}` } },
+            `${endpointUrl('company')}/logo`,
+            await logoFormData(data.company.logo),
+            {
+              headers: { Authorization: `Bearer ${session.token}` },
+            },
           ),
         );
       } catch {
-        /* no bloquea el registro */
+        /* does not block the sign-up */
       }
     }
-    return sesion;
+    return session;
   }
 
-  async loginConGoogle(idToken: string): Promise<Sesion> {
-    const dto = await firstValueFrom(this.http.post<SesionDto>(`${this.url}/google`, { idToken }));
-    return sesionDesdeDto(dto);
+  async loginWithGoogle(idToken: string): Promise<Session> {
+    const dto = await firstValueFrom(this.http.post<SessionDto>(`${this.url}/google`, { idToken }));
+    return sessionFromDto(dto);
   }
 }

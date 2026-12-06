@@ -1,30 +1,30 @@
-<div class="layout" [class.layout--menu-abierto]="menuAbierto()">
-  <aside class="lateral" aria-label="Menú principal">
-    <div class="lateral__marca">
-      <app-logo-marca [tamano]="38" />
+<div class="layout" [class.layout--menu-open]="menuOpen()">
+  <aside class="sidebar" aria-label="Menú principal">
+    <div class="sidebar__brand">
+      <app-brand-logo [size]="38" />
       <div>
-        <div class="lateral__nombre">{{ app.nombre }}</div>
-        <div class="lateral__lema">{{ app.lema }}</div>
+        <div class="sidebar__name">{{ app.name }}</div>
+        <div class="sidebar__tagline">{{ app.tagline }}</div>
       </div>
     </div>
 
-    <nav class="lateral__nav">
-      @for (item of principales; track item.ruta) {
+    <nav class="sidebar__nav">
+      @for (item of main; track item.route) {
         <ng-container [ngTemplateOutlet]="enlace" [ngTemplateOutletContext]="{ $implicit: item }" />
       }
 
-      @for (grupo of grupos; track grupo.id) {
+      @for (group of groups; track group.id) {
         <button
           type="button"
-          class="lateral__item lateral__seccion"
-          [attr.aria-expanded]="estaAbierto(grupo.id)"
-          [attr.aria-controls]="'menu-' + grupo.id"
-          (click)="alternarGrupo(grupo.id)"
+          class="sidebar__item sidebar__section"
+          [attr.aria-expanded]="isOpen(group.id)"
+          [attr.aria-controls]="'menu-' + group.id"
+          (click)="toggleGroup(group.id)"
         >
-          <app-icono [nombre]="grupo.icono" />
-          <span>{{ grupo.titulo }}</span>
+          <app-icon [name]="group.icon" />
+          <span>{{ group.title }}</span>
           <svg
-            class="lateral__flecha"
+            class="sidebar__arrow"
             width="16"
             height="16"
             viewBox="0 0 24 24"
@@ -36,9 +36,9 @@
             <path d="m6 9 6 6 6-6" />
           </svg>
         </button>
-        @if (estaAbierto(grupo.id)) {
-          <div class="lateral__sub" [id]="'menu-' + grupo.id">
-            @for (item of grupo.items; track item.ruta) {
+        @if (isOpen(group.id)) {
+          <div class="sidebar__sub" [id]="'menu-' + group.id">
+            @for (item of group.items; track item.route) {
               <ng-container
                 [ngTemplateOutlet]="enlace"
                 [ngTemplateOutletContext]="{ $implicit: item }"
@@ -48,62 +48,62 @@
         }
       }
 
-      <div class="lateral__div"></div>
-      @for (item of secundarios; track item.ruta) {
+      <div class="sidebar__div"></div>
+      @for (item of secondary; track item.route) {
         <ng-container [ngTemplateOutlet]="enlace" [ngTemplateOutletContext]="{ $implicit: item }" />
       }
     </nav>
 
     <ng-template #enlace let-item>
       <a
-        class="lateral__item"
-        [routerLink]="item.ruta"
+        class="sidebar__item"
+        [routerLink]="item.route"
         routerLinkActive="lateral__item--activo"
-        [routerLinkActiveOptions]="{ exact: item.exacto ?? false }"
-        (click)="cerrarMenu()"
+        [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+        (click)="closeMenu()"
       >
-        <app-icono [nombre]="item.icono" [tamano]="17" />
-        <span>{{ item.etiqueta }}</span>
+        <app-icon [name]="item.icon" [size]="17" />
+        <span>{{ item.label }}</span>
       </a>
     </ng-template>
 
-    <div class="lateral__pie">
-      <div class="empresa">
-        @if (empresaStore.empresa().logo; as logo) {
-          <img class="empresa__logo" [src]="logo" alt="Logo de la empresa" />
+    <div class="sidebar__footer">
+      <div class="company">
+        @if (companyStore.company().logo; as logo) {
+          <img class="company__logo" [src]="logo" alt="Logo de la empresa" />
         } @else {
-          <div class="empresa__logo empresa__logo--vacio">
-            {{ empresaStore.empresa().razonSocial.charAt(0) }}
+          <div class="company__logo company__logo--empty">
+            {{ companyStore.company().legalName.charAt(0) }}
           </div>
         }
-        <div class="empresa__datos">
-          <strong>{{ empresaStore.empresa().razonSocial }}</strong>
-          <span>{{ auth.usuario()?.nombre }}</span>
+        <div class="company__data">
+          <strong>{{ companyStore.company().legalName }}</strong>
+          <span>{{ auth.user()?.name }}</span>
         </div>
       </div>
-      <button type="button" class="lateral__item lateral__salir" (click)="auth.cerrarSesion()">
-        <app-icono nombre="salir" />
+      <button type="button" class="sidebar__item sidebar__exit" (click)="auth.logout()">
+        <app-icon name="exit" />
         <span>Cerrar sesión</span>
       </button>
     </div>
   </aside>
 
-  <div class="velo" (click)="cerrarMenu()" aria-hidden="true"></div>
+  <div class="overlay" (click)="closeMenu()" aria-hidden="true"></div>
 
-  <div class="contenido">
-    <header class="barra-movil">
+  <div class="content">
+    <header class="bar-mobile">
       <button
         type="button"
-        class="btn btn--secundario btn--icono"
-        (click)="alternarMenu()"
+        class="btn btn--secondary btn--icon"
+        (click)="toggleMenu()"
         aria-label="Abrir menú"
       >
-        <app-icono nombre="menu" />
+        <app-icon name="menu" />
       </button>
-      <app-logo-marca [tamano]="28" />
-      <strong>{{ app.nombre }}</strong>
+      <app-brand-logo [size]="28" />
+      <strong>{{ app.name }}</strong>
     </header>
-    @if (modoDemo) {
+    @if (demoMode) {
       <div class="demo">
         Modo demo: los datos se guardan solo en este navegador hasta conectar el backend.
       </div>

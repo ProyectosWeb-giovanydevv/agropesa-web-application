@@ -2,45 +2,47 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { LocalDb } from '../storage/local-db';
 import { AuthGateway } from './auth.gateway';
-import { CredencialesLogin, DatosRegistro, Sesion } from './auth.models';
+import { LoginCredentials, SignUpData, Session } from './auth.models';
 
-const CLAVE_SESION = 'sesion';
+const SESSION_KEY = 'session';
 
-/** Estado de la sesión (fachada de aplicación para la UI). */
+/** Session state (application facade for the UI). */
 @Injectable({ providedIn: 'root' })
 export class AuthStore {
   private readonly gateway = inject(AuthGateway);
   private readonly db = inject(LocalDb);
   private readonly router = inject(Router);
 
-  private readonly _sesion = signal<Sesion | null>(this.db.leer<Sesion | null>(CLAVE_SESION, null));
-  readonly sesion = this._sesion.asReadonly();
-  readonly usuario = computed(() => this._sesion()?.usuario ?? null);
-  readonly autenticado = computed(() => this._sesion() !== null);
-  readonly token = computed(() => this._sesion()?.token ?? null);
-  /** Tras el primer ingreso con Google hay que completar los datos de la empresa. */
-  readonly perfilCompleto = computed(() => this._sesion()?.perfilCompleto !== false);
+  private readonly _session = signal<Session | null>(
+    this.db.read<Session | null>(SESSION_KEY, null),
+  );
+  readonly session = this._session.asReadonly();
+  readonly user = computed(() => this._session()?.user ?? null);
+  readonly authenticated = computed(() => this._session() !== null);
+  readonly token = computed(() => this._session()?.token ?? null);
+  /** After the first Google sign-in the company data must be completed. */
+  readonly profileComplete = computed(() => this._session()?.profileComplete !== false);
 
-  async login(credenciales: CredencialesLogin): Promise<void> {
-    this.establecer(await this.gateway.login(credenciales));
+  async login(credentials: LoginCredentials): Promise<void> {
+    this.setSession(await this.gateway.login(credentials));
   }
 
-  async registrar(datos: DatosRegistro): Promise<void> {
-    this.establecer(await this.gateway.registrar(datos));
+  async register(data: SignUpData): Promise<void> {
+    this.setSession(await this.gateway.register(data));
   }
 
-  async loginConGoogle(idToken: string): Promise<void> {
-    this.establecer(await this.gateway.loginConGoogle(idToken));
+  async loginWithGoogle(idToken: string): Promise<void> {
+    this.setSession(await this.gateway.loginWithGoogle(idToken));
   }
 
-  cerrarSesion(): void {
-    this._sesion.set(null);
-    this.db.borrar(CLAVE_SESION);
+  logout(): void {
+    this._session.set(null);
+    this.db.remove(SESSION_KEY);
     void this.router.navigate(['/login']);
   }
 
-  private establecer(sesion: Sesion): void {
-    this._sesion.set(sesion);
-    this.db.escribir(CLAVE_SESION, sesion);
+  private setSession(session: Session): void {
+    this._session.set(session);
+    this.db.write(SESSION_KEY, session);
   }
 }

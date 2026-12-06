@@ -1,62 +1,63 @@
 import { Injectable } from '@angular/core';
 
 /**
- * Almacenamiento local usado por los adaptadores "mock" (modo demo sin backend).
- * Nunca lanza errores: si el navegador bloquea el storage, trabaja en memoria.
+ * Local storage used by the mock adapters (demo mode without a backend).
+ * Never throws: if the browser blocks storage, it works in memory.
  */
 @Injectable({ providedIn: 'root' })
 export class LocalDb {
-  private readonly prefijo = 'maracuya.';
-  private readonly memoria = new Map<string, string>();
+  private readonly prefix = 'agropesa.';
+  private readonly memory = new Map<string, string>();
 
-  leer<T>(clave: string, porDefecto: T): T {
-    const crudo = this.obtener(clave);
-    if (crudo === null) return porDefecto;
+  read<T>(key: string, byDefault: T): T {
+    const raw = this.get(key);
+    if (raw === null) return byDefault;
     try {
-      return JSON.parse(crudo) as T;
+      return JSON.parse(raw) as T;
     } catch {
-      return porDefecto;
+      return byDefault;
     }
   }
 
-  escribir<T>(clave: string, valor: T): void {
-    const texto = JSON.stringify(valor);
-    this.memoria.set(clave, texto);
+  write<T>(key: string, value: T): void {
+    const text = JSON.stringify(value);
+    this.memory.set(key, text);
     try {
-      localStorage.setItem(this.prefijo + clave, texto);
+      localStorage.setItem(this.prefix + key, text);
     } catch {
-      /* sin storage: queda en memoria */
+      /* no storage: kept in memory */
     }
   }
 
-  borrar(clave: string): void {
-    this.memoria.delete(clave);
+  remove(key: string): void {
+    this.memory.delete(key);
     try {
-      localStorage.removeItem(this.prefijo + clave);
+      localStorage.removeItem(this.prefix + key);
     } catch {
-      /* ignorado */
+      /* ignored */
     }
   }
 
-  private obtener(clave: string): string | null {
+  private get(key: string): string | null {
     try {
-      const v = localStorage.getItem(this.prefijo + clave);
+      const v = localStorage.getItem(this.prefix + key);
       if (v !== null) return v;
     } catch {
-      /* ignorado */
+      /* ignored */
     }
-    return this.memoria.get(clave) ?? null;
+    return this.memory.get(key) ?? null;
   }
 }
 
-export function nuevoId(): string {
+/** Generates a unique id (UUID when the browser supports it). */
+export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
     return crypto.randomUUID();
   }
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-/** Simula la latencia de red para que el modo demo se comporte como el real. */
-export function demora<T>(valor: T, ms = 150): Promise<T> {
-  return new Promise((resolve) => setTimeout(() => resolve(valor), ms));
+/** Simulates network latency so demo mode behaves like the real one. */
+export function delay<T>(value: T, ms = 150): Promise<T> {
+  return new Promise((resolve) => setTimeout(() => resolve(value), ms));
 }

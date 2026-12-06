@@ -1,0 +1,279 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Compras</h1>
+      <p class="page__subtitle">
+        Historial de compras con sus pesajes. Filtra por proveedor, fechas o envase.
+      </p>
+    </div>
+    <div class="actions">
+      <button
+        type="button"
+        class="btn btn--secondary"
+        (click)="exportList('pdf')"
+        [disabled]="rows().length === 0"
+      >
+        <app-icon name="pdf" /> PDF
+      </button>
+      <button
+        type="button"
+        class="btn btn--secondary"
+        (click)="exportList('excel')"
+        [disabled]="rows().length === 0"
+      >
+        <app-icon name="excel" /> Excel
+      </button>
+      <a class="btn btn--primary" routerLink="/purchases/new"
+        ><app-icon name="plus" /> Registrar compra</a
+      >
+    </div>
+  </div>
+
+  <form class="card" (ngSubmit)="search()">
+    <div class="form-grid">
+      <label class="field">
+        <span>Proveedor</span>
+        <select class="input" name="proveedor" [(ngModel)]="supplierId">
+          <option value="">Todos</option>
+          @for (p of suppliers(); track p.id) {
+            <option [value]="p.id">{{ p.name }}{{ p.active ? '' : ' (baja)' }}</option>
+          }
+        </select>
+      </label>
+      <label class="field"
+        ><span>Desde</span><input class="input" type="date" name="desde" [(ngModel)]="from"
+      /></label>
+      <label class="field"
+        ><span>Hasta</span><input class="input" type="date" name="hasta" [(ngModel)]="to"
+      /></label>
+      <label class="field">
+        <span>Envase</span>
+        <select class="input" name="envase" [(ngModel)]="container">
+          <option value="">Todos</option>
+          @for (e of containers; track e.value) {
+            <option [value]="e.value">{{ e.label }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span>Calidad</span>
+        <select class="input" name="calidad" [(ngModel)]="grade">
+          <option value="">Todas</option>
+          @for (c of grades; track c.value) {
+            <option [value]="c.value">{{ c.label }}</option>
+          }
+        </select>
+      </label>
+      <div class="actions">
+        <button class="btn btn--primary" type="submit"><app-icon name="filter" /> Filtrar</button>
+        <button class="btn btn--secondary" type="button" (click)="clear()">Limpiar</button>
+      </div>
+    </div>
+    <label class="check text-sm" style="margin-top: 12px">
+      <input type="checkbox" name="anuladas" [(ngModel)]="includeCancelled" (change)="search()" />
+      Mostrar anuladas
+    </label>
+  </form>
+
+  <div class="card">
+    @if (loading()) {
+      <div class="empty"><span class="loading"></span></div>
+    } @else if (rows().length === 0) {
+      <div class="empty">
+        <strong>No hay compras con estos filtros</strong>Registra una compra o cambia los filtros.
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Fecha</th>
+              <th>Proveedor</th>
+              <th class="num">Pesas</th>
+              <th class="num">Primera</th>
+              <th class="num">Pasa</th>
+              <th class="num">Total kg</th>
+              <th class="num">Total S/</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of rows(); track f.purchase.id) {
+              <tr [class.row-cancelled]="f.purchase.cancelled">
+                <td>
+                  <span class="badge badge--purple">{{ f.purchase.code }}</span>
+                </td>
+                <td>{{ f.purchase.dateTime | dateTime }}</td>
+                <td>{{ f.purchase.supplierName }}</td>
+                <td class="num">{{ f.purchase.weighings.length }}</td>
+                <td class="num">{{ f.summary.first.kilos | kg }}</td>
+                <td class="num">{{ f.summary.factory.kilos | kg }}</td>
+                <td class="num">
+                  <strong>{{ f.summary.kilos | kg }}</strong>
+                </td>
+                <td class="num">
+                  <strong>{{ f.summary.total | soles }}</strong>
+                </td>
+                <td class="num">
+                  <button type="button" class="btn btn--secondary btn--sm" (click)="view(f)">
+                    <app-icon name="eye" [size]="15" /> Ver
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4">Total (sin anuladas)</td>
+              <td class="num">{{ totals().firstGradeKg | kg }}</td>
+              <td class="num">{{ totals().factoryKg | kg }}</td>
+              <td class="num">{{ totals().kilos | kg }}</td>
+              <td class="num">{{ totals().total | soles }}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+<dialog #dialog class="modal" (close)="selected.set(null)">
+  @if (selected(); as f) {
+    <div class="modal__header">
+      <div>
+        <h2>
+          Compra {{ f.purchase.code }}
+          @if (f.purchase.cancelled) {
+            <span class="badge badge--cancelled">Anulada</span>
+          }
+        </h2>
+        <div class="text-muted text-sm">
+          {{ f.purchase.supplierName }} · {{ f.purchase.dateTime | dateTime }}
+        </div>
+      </div>
+      <button
+        type="button"
+        class="btn btn--secondary btn--icon"
+        (click)="close()"
+        aria-label="Cerrar"
+      >
+        <app-icon name="close" />
+      </button>
+    </div>
+    <div class="modal__body">
+      <div class="grid grid--2">
+        @for (cal of grades; track cal.value) {
+          <div>
+            <div class="card__title">
+              <span
+                class="badge"
+                [class.badge--first]="cal.value === 'FIRST'"
+                [class.badge--factory]="cal.value === 'FACTORY'"
+                >{{ cal.label }}</span
+              >
+              <span class="text-sm text-muted"
+                >{{
+                  (cal.value === 'FIRST' ? f.purchase.prices.first : f.purchase.prices.factory)
+                    | soles
+                }}
+                / kg</span
+              >
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Pesa</th>
+                    <th>Envase</th>
+                    <th class="num">Envases</th>
+                    <th class="num">Kilos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of weighingsOf(f.purchase, cal.value); track p.number; let i = $index) {
+                    <tr>
+                      <td>{{ i + 1 }}</td>
+                      <td>{{ p.container | container }}</td>
+                      <td class="num">{{ p.containerCount }}</td>
+                      <td class="num">{{ p.kilos | kg }}</td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="4" class="text-muted">Sin pesajes.</td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="2">Total</td>
+                    <td class="num">
+                      {{
+                        cal.value === 'FIRST'
+                          ? f.summary.first.containers
+                          : f.summary.factory.containers
+                      }}
+                    </td>
+                    <td class="num">
+                      {{
+                        (cal.value === 'FIRST' ? f.summary.first.kilos : f.summary.factory.kilos)
+                          | kg
+                      }}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <p class="text-sm">
+              Importe:
+              <strong>{{
+                (cal.value === 'FIRST' ? f.summary.first.amount : f.summary.factory.amount) | soles
+              }}</strong>
+            </p>
+          </div>
+        }
+      </div>
+      @if (f.purchase.notes) {
+        <p class="alert">{{ f.purchase.notes }}</p>
+      }
+      <hr class="divider" />
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: end;
+          flex-wrap: wrap;
+          gap: 8px;
+        "
+      >
+        <div>
+          Kilaje total: <strong>{{ f.summary.kilos | kg }}</strong>
+        </div>
+        <div>
+          <span class="text-muted text-sm">Total a pagar</span>
+          <div class="total-large">{{ f.summary.total | soles }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal__footer">
+      @if (!f.purchase.cancelled && f.purchase.editable) {
+        <button type="button" class="btn btn--danger" (click)="cancel(f.purchase)">Anular</button>
+        <a class="btn btn--secondary" [routerLink]="['/purchases', f.purchase.id, 'edit']">
+          <app-icon name="edit" /> Editar
+        </a>
+      } @else if (!f.purchase.cancelled) {
+        <span class="text-muted text-sm">{{ lockReason(f.purchase) }}</span>
+      }
+      <button type="button" class="btn btn--secondary" (click)="settlement(f.purchase, 'excel')">
+        <app-icon name="excel" /> Excel
+      </button>
+      <button type="button" class="btn btn--secondary" (click)="settlement(f.purchase, 'jpg')">
+        <app-icon name="image" /> Imagen JPG
+      </button>
+      <button type="button" class="btn btn--primary" (click)="settlement(f.purchase, 'pdf')">
+        <app-icon name="pdf" /> Liquidación PDF
+      </button>
+    </div>
+  }
+</dialog>

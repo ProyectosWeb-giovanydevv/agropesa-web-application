@@ -6,7 +6,7 @@
   grid-template-columns: 264px 1fr;
   min-height: 100vh;
 }
-.lateral {
+.sidebar {
   position: sticky;
   top: 0;
   height: 100vh;
@@ -15,50 +15,50 @@
   flex-direction: column;
   background: linear-gradient(
     180deg,
-    var(--morado-900) 0%,
-    var(--morado-800) 55%,
-    var(--morado-700) 100%
+    var(--purple-900) 0%,
+    var(--purple-800) 55%,
+    var(--purple-700) 100%
   );
   color: #f3ecf8;
   padding: 18px 14px;
 }
-.lateral__marca {
+.sidebar__brand {
   display: flex;
   gap: 10px;
   align-items: center;
   padding: 4px 8px 18px;
 }
-.lateral__nombre {
+.sidebar__name {
   font-weight: 800;
   font-size: 20px;
   letter-spacing: -0.02em;
   color: #fff;
 }
-.lateral__lema {
+.sidebar__tagline {
   font-size: 11px;
   color: #cbb7da;
   line-height: 1.3;
 }
-.lateral__nav {
+.sidebar__nav {
   display: grid;
   gap: 2px;
   flex: 1;
   align-content: start;
 }
-.lateral__seccion {
+.sidebar__section {
   font-weight: 700;
   color: #fff;
   margin-top: 6px;
 }
-.lateral__seccion[aria-expanded='true'] .lateral__flecha {
+.sidebar__section[aria-expanded='true'] .sidebar__arrow {
   transform: rotate(180deg);
 }
-.lateral__flecha {
+.sidebar__arrow {
   margin-left: auto;
   transition: transform 0.15s;
   opacity: 0.8;
 }
-.lateral__sub {
+.sidebar__sub {
   display: grid;
   gap: 2px;
   padding-left: 14px;
@@ -66,11 +66,11 @@
   border-left: 1px solid rgb(255 255 255 / 15%);
   animation: abrir 0.15s ease-out;
 }
-.lateral__sub .lateral__item {
+.sidebar__sub .sidebar__item {
   padding: 8px 10px;
   font-size: 14px;
 }
-.lateral__div {
+.sidebar__div {
   height: 1px;
   background: rgb(255 255 255 / 12%);
   margin: 12px 4px;
@@ -81,15 +81,15 @@
     transform: translateY(-4px);
   }
 }
-.lateral__grupo {
+.sidebar__group {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--amarillo-400);
+  color: var(--yellow-400);
   margin: 16px 10px 6px;
   font-weight: 700;
 }
-.lateral__item {
+.sidebar__item {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -105,33 +105,33 @@
   width: 100%;
   text-align: left;
 }
-.lateral__item:hover {
+.sidebar__item:hover {
   background: rgb(255 255 255 / 8%);
   color: #fff;
 }
-.lateral__item--activo {
-  background: var(--amarillo-500);
-  color: var(--morado-900);
+.sidebar__item--active {
+  background: var(--yellow-500);
+  color: var(--purple-900);
   font-weight: 700;
 }
-.lateral__item--activo:hover {
-  background: var(--amarillo-400);
-  color: var(--morado-900);
+.sidebar__item--active:hover {
+  background: var(--yellow-400);
+  color: var(--purple-900);
 }
-.lateral__pie {
+.sidebar__footer {
   border-top: 1px solid rgb(255 255 255 / 12%);
   padding-top: 12px;
   margin-top: 12px;
   display: grid;
   gap: 6px;
 }
-.empresa {
+.company {
   display: flex;
   gap: 10px;
   align-items: center;
   padding: 6px 8px;
 }
-.empresa__logo {
+.company__logo {
   width: 40px;
   height: 40px;
   border-radius: 10px;
@@ -139,38 +139,38 @@
   background: #fff;
   flex-shrink: 0;
 }
-.empresa__logo--vacio {
+.company__logo--empty {
   display: grid;
   place-items: center;
   font-weight: 800;
-  color: var(--morado-800);
-  background: var(--amarillo-400);
+  color: var(--purple-800);
+  background: var(--yellow-400);
 }
-.empresa__datos {
+.company__data {
   display: grid;
   min-width: 0;
   font-size: 13px;
 }
-.empresa__datos strong,
-.empresa__datos span {
+.company__data strong,
+.company__data span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.empresa__datos span {
+.company__data span {
   color: #cbb7da;
 }
-.contenido {
+.content {
   min-width: 0;
 }
-.barra-movil {
+.bar-mobile {
   display: none;
 }
-.velo {
+.overlay {
   display: none;
 }
 .demo {
-  background: var(--amarillo-100);
+  background: var(--yellow-100);
   color: #6b5000;
   font-size: 13px;
   padding: 8px 16px;
@@ -182,7 +182,7 @@
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
-  .lateral {
+  .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
     width: 280px;
@@ -190,26 +190,26 @@
     transform: translateX(-100%);
     transition: transform 0.2s ease;
   }
-  .layout--menu-abierto .lateral {
+  .layout--menu-open .sidebar {
     transform: none;
   }
-  .layout--menu-abierto .velo {
+  .layout--menu-open .overlay {
     display: block;
     position: fixed;
     inset: 0;
     background: rgb(42 15 61 / 40%);
     z-index: 40;
   }
-  .barra-movil {
+  .bar-mobile {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 10px 16px;
     background: #fff;
-    border-bottom: 1px solid var(--gris-200);
+    border-bottom: 1px solid var(--gray-200);
     position: sticky;
     top: 0;
     z-index: 30;
-    color: var(--morado-800);
+    color: var(--purple-800);
   }
 }

@@ -1,8 +1,8 @@
 <div class="auth">
   <section class="auth__hero">
-    <div class="auth__marca"><app-logo-marca [tamano]="44" /> {{ app.nombre }}</div>
-    <p class="auth__frase">Cada pesa registrada, <em>cada sol</em> en su lugar.</p>
-    <ul class="auth__puntos">
+    <div class="auth__brand"><app-brand-logo [size]="44" /> {{ app.name }}</div>
+    <p class="auth__tagline">Cada pesa registrada, <em>cada sol</em> en su lugar.</p>
+    <ul class="auth__dots">
       <li>Registra compras en el campo con pesajes por primera y fábrica.</li>
       <li>Controla ventas a mercados y fábricas con el total al instante.</li>
       <li>Entrega a cada agricultor su liquidación en PDF o Excel.</li>
@@ -11,11 +11,11 @@
 
   <section class="auth__panel">
     <div class="card auth__card">
-      <h1 class="auth__titulo">Iniciar sesión</h1>
+      <h1 class="auth__title">Iniciar sesión</h1>
       <p class="auth__sub">Ingresa para administrar tus compras y ventas.</p>
 
-      <form class="auth__form" [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
-        <label class="campo">
+      <form class="auth__form" [formGroup]="form" (ngSubmit)="signIn()" novalidate>
+        <label class="field">
           <span>Correo</span>
           <input
             class="input"
@@ -25,10 +25,10 @@
             placeholder="tucorreo@ejemplo.com"
           />
           @if (form.controls.email.touched && form.controls.email.invalid) {
-            <small class="campo__error">Ingresa un correo válido.</small>
+            <small class="field__error">Ingresa un correo válido.</small>
           }
         </label>
-        <label class="campo">
+        <label class="field">
           <span>Contraseña</span>
           <input
             class="input"
@@ -37,21 +37,21 @@
             autocomplete="current-password"
           />
           @if (form.controls.password.touched && form.controls.password.invalid) {
-            <small class="campo__error">Mínimo 6 caracteres.</small>
+            <small class="field__error">Mínimo 6 caracteres.</small>
           }
         </label>
-        <button class="btn btn--primario btn--bloque" type="submit" [disabled]="enviando()">
-          @if (enviando()) {
-            <span class="cargando"></span>
+        <button class="btn btn--primary btn--block" type="submit" [disabled]="sending()">
+          @if (sending()) {
+            <span class="loading"></span>
           }
           Ingresar
         </button>
       </form>
 
       <div class="auth__o">o</div>
-      <app-google-button (token)="conGoogle($event)" />
+      <app-google-button (token)="withGoogle($event)" />
 
-      <p class="auth__pie">¿Primera vez? <a routerLink="/registro">Crea tu cuenta</a></p>
+      <p class="auth__footer">¿Primera vez? <a routerLink="/sign-up">Crea tu cuenta</a></p>
     </div>
   </section>
 </div>

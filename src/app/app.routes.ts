@@ -1,112 +1,124 @@
 import { Routes } from '@angular/router';
-import { autenticadoGuard, invitadoGuard } from './core/auth/auth.guard';
+import { authGuard, guestGuard } from './core/auth/auth.guard';
 
+/**
+ * Application routes. Guest-only screens (login, sign-up) and the authenticated shell with
+ * every feature screen, lazily loaded.
+ */
 export const routes: Routes = [
   {
     path: 'login',
-    canActivate: [invitadoGuard],
+    canActivate: [guestGuard],
     title: 'Iniciar sesión',
     loadComponent: () => import('./features/auth/login.page').then((m) => m.LoginPage),
   },
   {
-    path: 'registro',
-    canActivate: [invitadoGuard],
+    path: 'sign-up',
+    canActivate: [guestGuard],
     title: 'Crear cuenta',
-    loadComponent: () => import('./features/auth/registro.page').then((m) => m.RegistroPage),
+    loadComponent: () => import('./features/auth/sign-up.page').then((m) => m.SignUpPage),
   },
   {
     path: '',
-    canActivate: [autenticadoGuard],
+    canActivate: [authGuard],
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+      { path: '', pathMatch: 'full', redirectTo: 'home' },
       {
-        path: 'inicio',
+        path: 'home',
         title: 'Inicio',
-        loadComponent: () => import('./features/inicio/inicio.page').then((m) => m.InicioPage),
+        loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
       },
       {
-        path: 'compras/nueva',
+        path: 'purchases/new',
         title: 'Registrar compra',
         loadComponent: () =>
-          import('./features/compras/pages/registrar-compra.page').then(
-            (m) => m.RegistrarCompraPage,
+          import('./features/purchases/pages/register-purchase.page').then(
+            (m) => m.RegisterPurchasePage,
           ),
       },
       {
-        path: 'compras',
+        path: 'purchases/:id/edit',
+        title: 'Editar compra',
+        loadComponent: () =>
+          import('./features/purchases/pages/register-purchase.page').then(
+            (m) => m.RegisterPurchasePage,
+          ),
+      },
+      {
+        path: 'purchases',
         title: 'Compras',
         loadComponent: () =>
-          import('./features/compras/pages/compras-lista.page').then((m) => m.ComprasListaPage),
+          import('./features/purchases/pages/purchase-list.page').then((m) => m.PurchaseListPage),
       },
       {
-        path: 'proveedores',
+        path: 'suppliers',
         title: 'Proveedores',
-        data: { contexto: 'proveedores' },
+        data: { context: 'suppliers' },
         loadComponent: () =>
-          import('./features/contactos/contactos.page').then((m) => m.ContactosPage),
+          import('./features/partners/partners.page').then((m) => m.PartnersPage),
       },
       {
-        path: 'precios',
+        path: 'prices',
         title: 'Precios',
         loadComponent: () =>
-          import('./features/compras/pages/precios.page').then((m) => m.PreciosPage),
+          import('./features/purchases/pages/prices.page').then((m) => m.PricesPage),
       },
       {
-        path: 'ventas/nueva',
+        path: 'sales/new',
         title: 'Registrar venta',
         loadComponent: () =>
-          import('./features/ventas/pages/registrar-venta.page').then((m) => m.RegistrarVentaPage),
+          import('./features/sales/pages/register-sale.page').then((m) => m.RegisterSalePage),
       },
       {
-        path: 'ventas',
+        path: 'sales',
         title: 'Ventas',
         loadComponent: () =>
-          import('./features/ventas/pages/ventas-lista.page').then((m) => m.VentasListaPage),
+          import('./features/sales/pages/sale-list.page').then((m) => m.SaleListPage),
       },
       {
-        path: 'fabrica',
+        path: 'factory',
         title: 'Fábrica',
-        loadComponent: () => import('./features/fabrica/fabrica.page').then((m) => m.FabricaPage),
+        loadComponent: () => import('./features/factory/factory.page').then((m) => m.FactoryPage),
       },
       {
-        path: 'fabrica/ventas',
+        path: 'factory/sales',
         title: 'Ventas a fábrica',
-        data: { modo: 'fabrica' },
+        data: { mode: 'factory' },
         loadComponent: () =>
-          import('./features/ventas/pages/ventas-lista.page').then((m) => m.VentasListaPage),
+          import('./features/sales/pages/sale-list.page').then((m) => m.SaleListPage),
       },
       {
-        path: 'fabricas',
+        path: 'factories',
         title: 'Fábricas',
-        data: { contexto: 'fabricas' },
+        data: { context: 'factories' },
         loadComponent: () =>
-          import('./features/contactos/contactos.page').then((m) => m.ContactosPage),
+          import('./features/partners/partners.page').then((m) => m.PartnersPage),
       },
       {
-        path: 'fabrica/nueva',
+        path: 'factory/new',
         title: 'Venta a fábrica',
-        data: { modo: 'fabrica' },
+        data: { mode: 'factory' },
         loadComponent: () =>
-          import('./features/ventas/pages/registrar-venta.page').then((m) => m.RegistrarVentaPage),
+          import('./features/sales/pages/register-sale.page').then((m) => m.RegisterSalePage),
       },
       {
-        path: 'compradores',
+        path: 'buyers',
         title: 'Compradores',
-        data: { contexto: 'compradores' },
+        data: { context: 'buyers' },
         loadComponent: () =>
-          import('./features/contactos/contactos.page').then((m) => m.ContactosPage),
+          import('./features/partners/partners.page').then((m) => m.PartnersPage),
       },
       {
-        path: 'reportes',
+        path: 'reports',
         title: 'Reportes',
         loadComponent: () =>
-          import('./features/reportes/pages/reportes.page').then((m) => m.ReportesPage),
+          import('./features/reports/pages/reports.page').then((m) => m.ReportsPage),
       },
       {
-        path: 'empresa',
+        path: 'company',
         title: 'Mi empresa',
-        loadComponent: () => import('./features/empresa/empresa.page').then((m) => m.EmpresaPage),
+        loadComponent: () => import('./features/company/company.page').then((m) => m.CompanyPage),
       },
     ],
   },
