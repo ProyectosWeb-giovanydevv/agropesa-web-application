@@ -62,6 +62,8 @@ export function summarizeLots(lots: readonly FactoryLot[], now: Date = new Date(
 /** Port: stored factory grade not sold yet (the backend's pending factory stock endpoint). */
 export abstract class FactoryStockRepository {
   abstract pending(): Promise<FactoryStock>;
+  /** Lots a factory sale already settled, with their supplier, so the sale can be corrected. */
+  abstract settledBy(sale: Sale): Promise<FactoryLot[]>;
 }
 
 /**
@@ -75,6 +77,18 @@ export class FactoryStockService {
 
   get(): Promise<FactoryStock> {
     return this.repo.pending();
+  }
+
+  /**
+   * Lots that can be picked when correcting a factory sale: the pending ones plus the ones the
+   * sale itself settled (the backend leaves those out of the pending stock). The sale's own
+   * carry-over is left out: a sale cannot settle what it left over.
+   */
+  async lotsForCorrection(sale: Sale): Promise<FactoryLot[]> {
+    const [stock, settled] = await Promise.all([this.repo.pending(), this.repo.settledBy(sale)]);
+    const settledIds = new Set(settled.map((l) => l.lotId));
+    const pending = stock.lots.filter((l) => l.lotId !== sale.id && !settledIds.has(l.lotId));
+    return [...pending, ...settled].sort((a, b) => a.dateTime.localeCompare(b.dateTime));
   }
 
   factorySales(): Promise<Sale[]> {

@@ -10,7 +10,7 @@
 
   <div class="current">
     @for (v of current(); track v.grade) {
-      <div class="current" [class]="'vigente vigente--' + v.grade">
+      <div class="current" [class]="'current--' + v.grade">
         <div class="text-sm text-muted">Precio vigente · {{ v.label }}</div>
         <div class="current__value">
           {{ v.current ? (v.current.pricePerKg | soles) : '—' }} <small class="text-sm">/kg</small>

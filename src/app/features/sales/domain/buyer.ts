@@ -1,14 +1,7 @@
-import { Option } from '../../../shared/domain/catalogs';
 import { Partner, PartnerRepository, PartnerData } from '../../../shared/domain/partner';
 
 /** Buyer type: merchant/market (first grade) or factory (factory grade). */
 export type BuyerType = 'MERCHANT' | 'FACTORY';
-
-/** Buyer types with their Spanish labels. */
-export const BUYER_TYPES: readonly Option<BuyerType>[] = [
-  { value: 'MERCHANT', label: 'Comerciante / mercado' },
-  { value: 'FACTORY', label: 'Fábrica' },
-];
 
 /** Editable fields of a buyer. */
 export interface BuyerData extends PartnerData {

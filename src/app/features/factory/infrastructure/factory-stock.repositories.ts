@@ -9,7 +9,13 @@ import {
   EMPTY_PURCHASE_FILTER,
   summarizePurchase,
 } from '../../purchases/domain/purchase';
-import { EMPTY_SALE_FILTER, Sale, SaleRepository, carriedOverKg } from '../../sales/domain/sale';
+import {
+  EMPTY_SALE_FILTER,
+  Sale,
+  SaleRepository,
+  SettledLot,
+  carriedOverKg,
+} from '../../sales/domain/sale';
 import {
   FactoryLot,
   FactoryStockRepository,
@@ -71,15 +77,49 @@ export function factoryStockFromDto(dto: FactoryStockDto): FactoryStock {
   };
 }
 
+/** A lot settled by a sale as a {@link FactoryLot}; a carry-over shows its label as supplier. */
+export function settledToFactoryLot(l: SettledLot, supplierName: string): FactoryLot {
+  return {
+    lotId: l.lotId,
+    purchaseId: l.purchaseId,
+    code: l.code,
+    supplierName: l.carryOver ? carryOverLabel(l.code) : supplierName,
+    dateTime: l.dateTime,
+    kilos: l.kilos,
+    carryOver: l.carryOver,
+    sourceSaleCode: l.carryOver ? l.code : null,
+  };
+}
+
 /** HTTP adapter of {@link FactoryStockRepository} backed by the pending factory-stock endpoint. */
 @Injectable()
 export class FactoryStockHttpRepository extends FactoryStockRepository {
   private readonly http = inject(HttpClient);
 
+  private readonly purchases = inject(PurchaseRepository);
+
   async pending(): Promise<FactoryStock> {
     return factoryStockFromDto(
       await firstValueFrom(this.http.get<FactoryStockDto>(endpointUrl('factoryStock'))),
     );
+  }
+
+  /** The sale detail lists its lots without supplier: each purchase is read for its name. */
+  async settledBy(sale: Sale): Promise<FactoryLot[]> {
+    const lots = sale.origin?.lots ?? [];
+    const purchaseIds = [...new Set(lots.filter((l) => !l.carryOver).map((l) => l.purchaseId))];
+    const names = new Map(
+      await Promise.all(
+        purchaseIds.map(async (id): Promise<[string, string]> => {
+          try {
+            return [id, (await this.purchases.get(id)).supplierName];
+          } catch {
+            return [id, '—'];
+          }
+        }),
+      ),
+    );
+    return lots.map((l) => settledToFactoryLot(l, names.get(l.purchaseId) ?? '—'));
   }
 }
 
@@ -132,5 +172,40 @@ export class FactoryStockMockRepository extends FactoryStockRepository {
       }))
       .filter((l) => l.kilos > 0);
     return summarizeLots([...lots, ...pendingCarryOverLots(factorySales)]);
+  }
+
+  /** Demo mode: a lot id is a purchase id, or the id of the sale that left the carry-over. */
+  async settledBy(sale: Sale): Promise<FactoryLot[]> {
+    const ids = new Set(sale.origin?.lotIds ?? []);
+    if (ids.size === 0) return [];
+    const [purchases, factorySales] = await Promise.all([
+      this.purchases.list({ ...EMPTY_PURCHASE_FILTER, grade: 'FACTORY' }),
+      this.sales.list({ ...EMPTY_SALE_FILTER, grade: 'FACTORY' }),
+    ]);
+    const purchaseLots = purchases
+      .filter((c) => ids.has(c.id))
+      .map((c): FactoryLot => ({
+        lotId: c.id,
+        purchaseId: c.id,
+        code: c.code,
+        supplierName: c.supplierName,
+        dateTime: c.dateTime,
+        kilos: summarizePurchase(c).factory.kilos,
+        carryOver: false,
+        sourceSaleCode: null,
+      }));
+    const carryOverLots = factorySales
+      .filter((v) => ids.has(v.id))
+      .map((v): FactoryLot => ({
+        lotId: v.id,
+        purchaseId: v.id,
+        code: v.code,
+        supplierName: carryOverLabel(v.code),
+        dateTime: v.origin?.firstPickup ?? v.dateTime,
+        kilos: carriedOverKg(v),
+        carryOver: true,
+        sourceSaleCode: v.code,
+      }));
+    return [...purchaseLots, ...carryOverLots];
   }
 }

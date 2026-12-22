@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Company } from '../../../core/company/company.models';
 import { gradeLabel, containerLabel } from '../../../shared/domain/catalogs';
 import { formatDateTime } from '../../../shared/domain/dates';
-import { sum } from '../../../shared/domain/numbers';
+import { round2, sum } from '../../../shared/domain/numbers';
 import { formatKg } from '../../../shared/pipes/kg.pipe';
 import { formatSoles } from '../../../shared/pipes/soles.pipe';
 import { Purchase, PurchaseWeighing, summarizePurchase } from '../../purchases/domain/purchase';
@@ -38,6 +38,70 @@ function weighingsSection(
       weighings.reduce((a, p) => a + p.containerCount, 0),
       sum(weighings.map((p) => p.kilos)),
     ],
+  };
+}
+
+/** Average kilos per container rounded to 2 decimals; null when there are no containers. */
+function kgPerContainer(kilos: number, containers: number): number | null {
+  return containers > 0 ? round2(kilos / containers) : null;
+}
+
+/**
+ * "Compras del periodo" table: one row per purchase with its kilos, weighings, containers,
+ * average kilos per container and amount, plus the totals and the average calculation.
+ */
+export function purchasesSection(purchases: readonly Purchase[]): TableSection {
+  const summaries = purchases.map((c) => ({ c, r: summarizePurchase(c) }));
+  const total = (f: (x: (typeof summaries)[number]) => number) => sum(summaries.map(f));
+  const totalKilos = total((x) => x.r.kilos);
+  const totalWeighings = summaries.reduce((a, x) => a + x.c.weighings.length, 0);
+  const totalContainers = summaries.reduce((a, x) => a + x.r.containers, 0);
+  const average = kgPerContainer(totalKilos, totalContainers);
+  return {
+    title: 'Compras del periodo',
+    tone: 'purple',
+    columns: [
+      { title: 'Código', type: 'text', width: 12 },
+      { title: 'Fecha', type: 'text', width: 18 },
+      { title: 'Proveedor', type: 'text', width: 26 },
+      { title: 'Kg primera', type: 'kg' },
+      { title: 'Kg pasa', type: 'kg' },
+      { title: 'Kg total', type: 'kg' },
+      { title: 'Pesas', type: 'integer', width: 8 },
+      { title: 'Envases', type: 'integer', width: 10 },
+      { title: 'Kg prom. por envase', type: 'kg', width: 14 },
+      { title: 'Total S/', type: 'soles' },
+    ],
+    rows: summaries.map(({ c, r }) => [
+      c.code,
+      formatDateTime(c.dateTime),
+      c.supplierName,
+      r.first.kilos,
+      r.factory.kilos,
+      r.kilos,
+      c.weighings.length,
+      r.containers,
+      kgPerContainer(r.kilos, r.containers),
+      r.total,
+    ]),
+    totals: [
+      'TOTAL',
+      `${purchases.length} compras`,
+      null,
+      total((x) => x.r.first.kilos),
+      total((x) => x.r.factory.kilos),
+      totalKilos,
+      totalWeighings,
+      totalContainers,
+      average,
+      total((x) => x.r.total),
+    ],
+    explanation:
+      average === null
+        ? []
+        : [
+            `Promedio por envase = ${formatKg(totalKilos)} ÷ ${totalContainers} envases = ${formatKg(average)}`,
+          ],
   };
 }
 
@@ -150,39 +214,7 @@ export class ReportExporter {
   ): Promise<void> {
     const summaries = purchases.map((c) => ({ c, r: summarizePurchase(c) }));
     const total = (f: (x: (typeof summaries)[number]) => number) => sum(summaries.map(f));
-    const sections: TableSection[] = [
-      {
-        title: 'Compras del periodo',
-        tone: 'purple',
-        columns: [
-          { title: 'Código', type: 'text', width: 12 },
-          { title: 'Fecha', type: 'text', width: 18 },
-          { title: 'Proveedor', type: 'text', width: 28 },
-          { title: 'Kg primera', type: 'kg' },
-          { title: 'Kg pasa', type: 'kg' },
-          { title: 'Kg total', type: 'kg' },
-          { title: 'Total S/', type: 'soles' },
-        ],
-        rows: summaries.map(({ c, r }) => [
-          c.code,
-          formatDateTime(c.dateTime),
-          c.supplierName,
-          r.first.kilos,
-          r.factory.kilos,
-          r.kilos,
-          r.total,
-        ]),
-        totals: [
-          'TOTAL',
-          `${purchases.length} compras`,
-          null,
-          total((x) => x.r.first.kilos),
-          total((x) => x.r.factory.kilos),
-          total((x) => x.r.kilos),
-          total((x) => x.r.total),
-        ],
-      },
-    ];
+    const sections: TableSection[] = [purchasesSection(purchases)];
     if (withWeighings) {
       sections.push({
         title: 'Detalle de pesajes',

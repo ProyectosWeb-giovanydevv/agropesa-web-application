@@ -1,20 +1,29 @@
 <div class="page">
   <div class="page__header">
     <div>
-      <h1 class="page__title">
-        {{ isFactory() ? 'Registrar venta a fábrica' : 'Registrar venta' }}
-      </h1>
-      <p class="page__subtitle">
-        @if (isFactory()) {
-          Pesa la pasa el día de la venta: se compara con lo comprado y se calcula la merma.
-        } @else {
-          Escribe el precio que te dieron hoy y los kilos enviados; el total sale solo.
-        }
-      </p>
+      @if (editingId) {
+        <h1 class="page__title">Corregir venta {{ editingSale()?.code }}</h1>
+        <p class="page__subtitle">
+          @if (editingSale()) {
+            Corrige los datos y guarda los cambios; los totales se recalculan solos.
+          } @else {
+            Cargando la venta…
+          }
+        </p>
+      } @else {
+        <h1 class="page__title">
+          {{ isFactory() ? 'Registrar venta a fábrica' : 'Registrar venta' }}
+        </h1>
+        <p class="page__subtitle">
+          @if (isFactory()) {
+            Pesa la pasa el día de la venta: se compara con lo comprado y se calcula la merma.
+          } @else {
+            Escribe el precio que te dieron hoy y los kilos enviados; el total sale solo.
+          }
+        </p>
+      }
     </div>
-    <a class="btn btn--secondary" [routerLink]="isFactory() ? '/factory/sales' : '/sales'"
-      ><app-icon name="list" /> Ver ventas</a
-    >
+    <a class="btn btn--secondary" [routerLink]="listUrl()"><app-icon name="list" /> Ver ventas</a>
   </div>
 
   @if (registered(); as sale) {
@@ -43,6 +52,8 @@
         <app-icon name="plus" /> Nueva venta
       </button>
     </div>
+  } @else if (editingId && loading()) {
+    <div class="card text-muted">Cargando la venta…</div>
   } @else {
     <form [formGroup]="form" (ngSubmit)="save()" novalidate class="sale">
       <div class="sale__main">
@@ -137,7 +148,21 @@
             </label>
             <label class="field">
               <span>Fecha y hora</span>
-              <input class="input" [value]="dateTime() | dateTime" readonly />
+              <input
+                class="input"
+                type="datetime-local"
+                formControlName="dateTime"
+                [max]="maxDateTime()"
+              />
+              @if (form.controls.dateTime.touched && form.controls.dateTime.hasError('required')) {
+                <small class="field__error">Indica la fecha y hora.</small>
+              } @else if (form.controls.dateTime.hasError('future')) {
+                <small class="field__error"
+                  >La fecha y hora no puede ser posterior a la actual.</small
+                >
+              } @else {
+                <small class="field__help">Puedes cambiarla si la venta fue antes.</small>
+              }
             </label>
             <label class="field">
               <span>Precio por kg (S/)</span>
@@ -282,7 +307,7 @@
           @if (saving()) {
             <span class="loading"></span>
           }
-          Guardar venta
+          {{ editingId ? 'Guardar cambios' : 'Guardar venta' }}
         </button>
       </aside>
     </form>
