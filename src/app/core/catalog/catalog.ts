@@ -42,11 +42,6 @@ export abstract class CatalogRepository {
       );
     return first.id;
   }
-
-  async gradeById(id: string): Promise<Grade | null> {
-    const c = (await this.grades()).find((x) => x.id === id);
-    return c ? gradeFromCatalog(c) : null;
-  }
 }
 
 interface ProductDto {
