@@ -146,15 +146,26 @@
                 </td>
                 <td class="num">
                   @if (!v.cancelled) {
-                    <button
-                      type="button"
-                      class="btn btn--danger btn--sm"
-                      (click)="cancel(v)"
-                      [disabled]="!v.editable"
-                      [title]="lockReason(v) ?? 'Anular la venta'"
-                    >
-                      Anular
-                    </button>
+                    <div class="actions row-actions">
+                      @if (v.editable) {
+                        <a
+                          class="btn btn--secondary btn--sm"
+                          [routerLink]="editLink(v)"
+                          title="Corregir la venta"
+                        >
+                          <app-icon name="edit" [size]="15" /> Corregir
+                        </a>
+                      }
+                      <button
+                        type="button"
+                        class="btn btn--danger btn--sm"
+                        (click)="cancel(v)"
+                        [disabled]="!v.editable"
+                        [title]="lockReason(v) ?? 'Anular la venta'"
+                      >
+                        Anular
+                      </button>
+                    </div>
                   } @else {
                     <span class="badge badge--cancelled">Anulada</span>
                   }

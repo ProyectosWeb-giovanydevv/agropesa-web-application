@@ -111,4 +111,46 @@ describe('sale', () => {
     expect(saleLockReason({ cancelled: true, editable: false })).toMatch(/anulada/);
     expect(saleLockReason({ cancelled: false, editable: false })).toMatch(/sobrante/);
   });
+
+  describe('sale date and time', () => {
+    const now = new Date(2026, 11, 6, 12, 0, 0);
+    const data: NewSale = {
+      buyerId: 'c1',
+      dateTime: '',
+      grade: 'FIRST',
+      container: null,
+      containerCount: 0,
+      kilos: 100,
+      pricePerKg: 3,
+      weighings: [],
+      notes: null,
+      origin: null,
+    };
+
+    it('accepts a past date-time and keeps it as local time without a zone', () => {
+      expect(prepareNewSale({ ...data, dateTime: '2026-12-05T07:30' }, now).dateTime).toBe(
+        '2026-12-05T07:30:00',
+      );
+    });
+
+    it('accepts the current moment', () => {
+      expect(prepareNewSale({ ...data, dateTime: '2026-12-06T12:00:00' }, now).dateTime).toBe(
+        '2026-12-06T12:00:00',
+      );
+    });
+
+    it('rejects a date-time in the future', () => {
+      expect(() => prepareNewSale({ ...data, dateTime: '2026-12-06T12:01:00' }, now)).toThrow(
+        /posterior a la actual/,
+      );
+      expect(() => prepareNewSale({ ...data, dateTime: '2027-01-01T08:00:00' }, now)).toThrow(
+        AppError,
+      );
+    });
+
+    it('requires a valid date-time', () => {
+      expect(() => prepareNewSale({ ...data, dateTime: '' }, now)).toThrow(/fecha y hora/);
+      expect(() => prepareNewSale({ ...data, dateTime: 'ayer' }, now)).toThrow(/fecha y hora/);
+    });
+  });
 });

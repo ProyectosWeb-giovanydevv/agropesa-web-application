@@ -152,6 +152,11 @@ export class SaleListPage implements OnInit {
     }
   }
 
+  /** Route of the correction screen of a sale (buyer sale or factory sale). */
+  protected editLink(v: Sale): string[] {
+    return v.buyerType === 'FACTORY' ? ['/factory/sales', v.id, 'edit'] : ['/sales', v.id, 'edit'];
+  }
+
   protected async cancel(v: Sale): Promise<void> {
     const locked = saleLockReason(v);
     if (locked) {

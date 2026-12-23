@@ -7,7 +7,7 @@
     </div>
     <div class="prices">
       @for (p of priceCards(); track p.grade) {
-        <a class="price" [class]="'precio precio--' + p.grade" routerLink="/prices">
+        <a class="price" [class]="'price--' + p.grade" routerLink="/prices">
           <span class="price__title">Precio {{ p.label }} hoy</span>
           <span class="price__value"
             >{{ p.current !== null ? (p.current | soles) : '—' }}<small>/kg</small></span
@@ -36,7 +36,7 @@
 
   <section class="shortcuts">
     @for (a of shortcuts; track a.route) {
-      <a class="shortcut" [class]="'acceso acceso--' + a.tone" [routerLink]="a.route">
+      <a class="shortcut" [class]="'shortcut--' + a.tone" [routerLink]="a.route">
         <span class="shortcut__icon"><app-icon [name]="a.icon" [size]="22" /></span>
         {{ a.text }}
       </a>

@@ -38,11 +38,6 @@ export function containerLabel(value: Container): string {
   return CONTAINERS.find((e) => e.value === value)?.label ?? value;
 }
 
-/** Type guard for {@link Grade}. */
-export function isGrade(value: unknown): value is Grade {
-  return GRADES.some((c) => c.value === value);
-}
-
 /** Type guard for {@link Container}. */
 export function isContainer(value: unknown): value is Container {
   return CONTAINERS.some((e) => e.value === value);

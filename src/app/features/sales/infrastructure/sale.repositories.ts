@@ -6,6 +6,7 @@ import { AppError } from '../../../core/http/api-error';
 import { LocalDb, delay, newId } from '../../../core/storage/local-db';
 import { CatalogRepository } from '../../../core/catalog/catalog';
 import { fetchAllPages } from '../../../core/http/pagination';
+import { toLocalDateTime } from '../../../shared/domain/dates';
 import { safeNumber, sum } from '../../../shared/domain/numbers';
 import { Weighing, totalContainers } from '../../../shared/domain/weighing';
 import {
@@ -13,12 +14,13 @@ import {
   PartnerSummaryDto,
   containerFromDto,
 } from '../../../shared/infrastructure/api-dtos';
-import { BuyerRepository } from '../domain/buyer';
+import { BuyerRepository, BuyerType } from '../domain/buyer';
 import {
   SaleFilter,
   NewSale,
   Sale,
   SaleRepository,
+  SettledLot,
   calculateSaleTotal,
   matchesFilterSale,
 } from '../domain/sale';
@@ -92,18 +94,37 @@ export function saleFromDto(dto: SaleDto): Sale {
             purchasedKilos: safeNumber(dto.lotKilograms ?? sum(dto.lots.map((l) => l.kilograms))),
             firstPickup: pickups[0] ?? null,
             carriedOverKilos: safeNumber(dto.carriedOverKilograms),
+            lots: dto.lots.map(settledLotFromDto),
           }
         : null,
   };
 }
 
-/** POST body for a sale or a factory sale. Date, time and total are set by the server. */
+/** Maps a lot of the sale detail; a carry-over lot carries the number of the sale that left it. */
+export function settledLotFromDto(l: SaleLotDto): SettledLot {
+  const carryOver = l.carryOver === true;
+  return {
+    lotId: l.purchaseLineId,
+    purchaseId: l.purchaseId,
+    code: `${carryOver ? 'VF' : 'C'}-${String(l.purchaseNumber).padStart(6, '0')}`,
+    dateTime: l.purchaseDate,
+    kilos: safeNumber(l.kilograms),
+    carryOver,
+  };
+}
+
+/**
+ * POST/PUT body for a sale or a factory sale. The date-time is sent as local Lima time without a
+ * zone (yyyy-MM-ddTHH:mm:ss); the total is computed by the server.
+ */
 export function newSaleToDto(v: NewSale, gradeId: string): unknown {
+  const dateTime = new Date(v.dateTime);
   const base = {
     customerId: v.buyerId,
     gradeId,
     pricePerKg: v.pricePerKg,
     notes: v.notes,
+    dateTime: Number.isNaN(dateTime.getTime()) ? undefined : toLocalDateTime(dateTime),
   };
   if (v.origin) {
     return {
@@ -154,12 +175,25 @@ export class SaleHttpRepository extends SaleRepository {
       .sort((a, b) => b.dateTime.localeCompare(a.dateTime));
   }
 
+  async get(id: string, buyerType: BuyerType): Promise<Sale> {
+    const url = buyerType === 'FACTORY' ? this.factoryUrl : this.salesUrl;
+    return saleFromDto(await firstValueFrom(this.http.get<SaleDto>(`${url}/${id}`)));
+  }
+
   async register(sale: NewSale): Promise<Sale> {
     const url = sale.origin ? this.factoryUrl : this.salesUrl;
     const gradeId = await this.catalog.idOf(sale.origin ? 'FACTORY' : sale.grade);
     return saleFromDto(
       await firstValueFrom(this.http.post<SaleDto>(url, newSaleToDto(sale, gradeId))),
     );
+  }
+
+  async correct(sale: Sale, data: NewSale): Promise<Sale> {
+    const isFactorySale = sale.buyerType === 'FACTORY';
+    const url = isFactorySale ? this.factoryUrl : this.salesUrl;
+    const gradeId = await this.catalog.idOf(isFactorySale ? 'FACTORY' : data.grade);
+    const body = newSaleToDto(data, gradeId);
+    return saleFromDto(await firstValueFrom(this.http.put<SaleDto>(`${url}/${sale.id}`, body)));
   }
 
   async cancel(sale: Sale, reason: string): Promise<Sale> {
@@ -205,6 +239,34 @@ export class SaleMockRepository extends SaleRepository {
     };
     this.db.write(STORAGE_KEY, [...list, sale]);
     return delay(sale);
+  }
+
+  async get(id: string, buyerType: BuyerType): Promise<Sale> {
+    const sale = this.findAll().find((v) => v.id === id && v.buyerType === buyerType);
+    if (!sale) throw new AppError('La venta no existe.', 'NOT_FOUND');
+    return delay(sale);
+  }
+
+  async correct(sale: Sale, data: NewSale): Promise<Sale> {
+    const list = this.findAll();
+    const current = list.find((x) => x.id === sale.id);
+    if (!current) throw new AppError('La venta no existe.', 'NOT_FOUND');
+    if (!current.editable) throw new AppError('La venta ya no se puede corregir.', 'NOT_EDITABLE');
+    const buyer = (await this.buyers.list()).find((c) => c.id === data.buyerId);
+    if (!buyer) throw new AppError('El comprador no existe.', 'NOT_FOUND');
+    const corrected: Sale = {
+      ...current,
+      ...data,
+      // The type of sale (buyer or factory) never changes when correcting it.
+      grade: current.grade,
+      buyerName: buyer.name,
+      total: calculateSaleTotal(data.kilos, data.pricePerKg),
+    };
+    this.db.write(
+      STORAGE_KEY,
+      list.map((x) => (x.id === sale.id ? corrected : x)),
+    );
+    return delay(corrected);
   }
 
   async cancel(sale: Sale): Promise<Sale> {
