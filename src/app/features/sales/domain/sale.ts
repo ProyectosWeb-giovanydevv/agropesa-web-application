@@ -1,6 +1,11 @@
 import { AppError } from '../../../core/http/api-error';
 import { Grade, Container } from '../../../shared/domain/catalogs';
-import { DateRange, inRange } from '../../../shared/domain/dates';
+import {
+  DateRange,
+  inRange,
+  isFutureDateTime,
+  toLocalDateTime,
+} from '../../../shared/domain/dates';
 import { safeNumber, round2 } from '../../../shared/domain/numbers';
 import {
   Weighing,
@@ -50,6 +55,22 @@ export interface SaleOrigin {
    * delivery and do not count as shrinkage (0 = none).
    */
   readonly carriedOverKilos: number;
+  /** Detail of the settled lots, when the backend returns it (used to correct the sale). */
+  readonly lots?: readonly SettledLot[];
+}
+
+/** Lot settled by a factory sale: a purchase line, or the carry-over of an earlier sale. */
+export interface SettledLot {
+  /** Purchase line id, or the id of the sale that left the carry-over. */
+  readonly lotId: string;
+  /** Purchase id, or the id of the sale that left the carry-over. */
+  readonly purchaseId: string;
+  /** Purchase code (C-000001), or the sale code (VF-000001) for a carry-over. */
+  readonly code: string;
+  /** Pick-up date-time of the lot. */
+  readonly dateTime: string;
+  readonly kilos: number;
+  readonly carryOver: boolean;
 }
 
 /** Carry-over kilos of a factory sale (0 for regular sales or when there is none). */
@@ -94,6 +115,7 @@ export function saleLockReason(sale: Pick<Sale, 'cancelled' | 'editable'>): stri
 /** Data captured on the sale screen before the business rules are applied. */
 export interface NewSale {
   readonly buyerId: string;
+  /** Local date-time of the sale (yyyy-MM-ddTHH:mm:ss, Lima time); never in the future. */
   readonly dateTime: string;
   readonly grade: Grade;
   readonly container: Container | null;
@@ -110,9 +132,20 @@ export function calculateSaleTotal(kilos: number, pricePerKg: number): number {
   return round2(safeNumber(kilos) * safeNumber(pricePerKg));
 }
 
-/** Business rules: when there are weighings, kilos and containers come from their sum. */
-export function prepareNewSale(data: NewSale): NewSale {
+/**
+ * Business rules for a new or corrected sale: when there are weighings, kilos and containers come
+ * from their sum.
+ * @param now Current moment, used to reject a date-time in the future.
+ */
+export function prepareNewSale(data: NewSale, now: Date = new Date()): NewSale {
   if (!data.buyerId) throw new AppError('Selecciona el comprador.');
+  const dateTime = new Date(data.dateTime);
+  if (!data.dateTime || Number.isNaN(dateTime.getTime())) {
+    throw new AppError('Indica la fecha y hora de la venta.');
+  }
+  if (isFutureDateTime(data.dateTime, now)) {
+    throw new AppError('La fecha y hora de la venta no puede ser posterior a la actual.');
+  }
   validateWeighings(data.weighings);
   validateNotNegative(data.kilos, 'El total de kilos');
   validateNotNegative(data.containerCount, 'La cantidad de envases');
@@ -129,6 +162,7 @@ export function prepareNewSale(data: NewSale): NewSale {
   }
   return {
     ...data,
+    dateTime: toLocalDateTime(dateTime),
     origin: data.origin ? prepareOrigin(data.origin) : null,
     weighings,
     kilos,
@@ -187,9 +221,13 @@ export function matchesFilterSale(v: Sale, f: SaleFilter): boolean {
   return inRange(v.dateTime, f);
 }
 
-/** Port for sales: list, register and cancel. */
+/** Port for sales: list, get, register, correct and cancel. */
 export abstract class SaleRepository {
   abstract list(filter: SaleFilter): Promise<Sale[]>;
+  /** One sale by id; `buyerType` tells a buyer sale from a factory sale. */
+  abstract get(id: string, buyerType: BuyerType): Promise<Sale>;
   abstract register(sale: NewSale): Promise<Sale>;
+  /** Corrects a sale keeping its number; its date-time may change. */
+  abstract correct(sale: Sale, data: NewSale): Promise<Sale>;
   abstract cancel(sale: Sale, reason: string): Promise<Sale>;
 }

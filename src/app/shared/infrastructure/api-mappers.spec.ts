@@ -112,6 +112,16 @@ describe('API mappers (anti-corruption layer)', () => {
       purchasedKilos: 200,
       firstPickup: '2026-11-30T08:00:00',
       carriedOverKilos: 0,
+      lots: [
+        {
+          lotId: 'l2',
+          purchaseId: 'c1',
+          code: 'C-000001',
+          dateTime: '2026-11-30T08:00:00',
+          kilos: 200,
+          carryOver: false,
+        },
+      ],
     });
   });
 

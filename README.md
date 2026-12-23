@@ -7,7 +7,7 @@
 **Purchases with weighings, sales, factory shrinkage and reports for fruit traders.**
 Every weighing recorded, every sol accounted for.
 
-![Version](https://img.shields.io/badge/version-1.2.0-4f1f70)
+![Version](https://img.shields.io/badge/version-1.0.0-4f1f70)
 ![Angular](https://img.shields.io/badge/Angular-22-dd0031?logo=angular&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6%20strict-3178c6?logo=typescript&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-Vitest-6e9f18?logo=vitest&logoColor=white)
@@ -21,18 +21,17 @@ Every weighing recorded, every sol accounted for.
 
 1. [The problem](#the-problem)
 2. [Features](#features)
-3. [Screenshots](#screenshots)
-4. [Tech stack](#tech-stack)
-5. [Architecture](#architecture)
-6. [Project structure](#project-structure)
-7. [Getting started](#getting-started)
-8. [Configuration](#configuration)
-9. [Testing and quality](#testing-and-quality)
-10. [Docker and deployment](#docker-and-deployment)
-11. [Business glossary](#business-glossary)
-12. [Conventions](#conventions)
-13. [Roadmap](#roadmap)
-14. [License](#license)
+3. [Tech stack](#tech-stack)
+4. [Architecture](#architecture)
+5. [Project structure](#project-structure)
+6. [Getting started](#getting-started)
+7. [Configuration](#configuration)
+8. [Testing and quality](#testing-and-quality)
+9. [Docker and deployment](#docker-and-deployment)
+10. [Business glossary](#business-glossary)
+11. [Conventions](#conventions)
+12. [Roadmap](#roadmap)
+13. [License](#license)
 
 ## The problem
 
@@ -55,27 +54,14 @@ AgroPesa digitises that process end to end. It started with passion fruit and is
 | **Purchases**                      | History filtered by supplier, dates, container and grade; detail with every weighing; **editing** while its factory grade has not been sold; cancellation with a reason; **farmer settlement in PDF, Excel or JPG image** (ready to share from a phone).                                                          |
 | **Prices**                         | Editable price-per-kilo history per grade, trend and evolution chart.                                                                                                                                                                                                                                             |
 | **Suppliers / Buyers / Factories** | Create, edit, search, deactivate and reactivate.                                                                                                                                                                                                                                                                  |
-| **Register sale**                  | Typed price, total kilos or **separate weighings** (optional), automatic total.                                                                                                                                                                                                                                   |
+| **Register sale**                  | Date and time (editable, never in the future), typed price, total kilos or **separate weighings** (optional), automatic total.                                                                                                                                                                                    |
+| **Sales**                          | History for buyers and factories with filters, totals and export; **correction** and cancellation with a reason while the carry-over of the sale has not been sold.                                                                                                                                               |
 | **Factory**                        | Factory-grade stock, factory sales comparing **kg stored vs. kg sold**, an optional **carry-over** (kilos that did not fit in the truck: back to stock for the next delivery, not shrinkage), shrinkage = stored − sold − carry-over in kg and %, **days since the first pick-up**, shrinkage chart per dispatch. |
-| **Reports**                        | PDF and Excel with the company logo and brand colours: purchases with weighings, purchase summary, sales, factory and shrinkage. Quick or custom periods.                                                                                                                                                         |
+| **Reports**                        | PDF, Excel and JPG with the company logo and brand colours: purchases with weighings, purchase summary (containers and average kg per container), sales, factory and shrinkage. Quick or custom periods.                                                                                                          |
 | **My company**                     | Business name, RUC, phone, address and logo printed on every report.                                                                                                                                                                                                                                              |
 | **Access**                         | E-mail and password, or **Google**.                                                                                                                                                                                                                                                                               |
 
 The whole user interface is in Spanish; the source code, comments and documentation are in English.
-
-## Screenshots
-
-| Home                               | Register purchase                                            |
-| ---------------------------------- | ------------------------------------------------------------ |
-| ![Home](docs/screenshots/home.png) | ![Register purchase](docs/screenshots/register-purchase.png) |
-
-| Factory sale with shrinkage                        | Prices                                 |
-| -------------------------------------------------- | -------------------------------------- |
-| ![Factory sale](docs/screenshots/factory-sale.png) | ![Prices](docs/screenshots/prices.png) |
-
-Purchase settlement as PDF:
-
-<img src="docs/screenshots/settlement-pdf.png" alt="Settlement PDF" width="420" />
 
 ## Tech stack
 
@@ -137,7 +123,7 @@ Key decisions:
 - **Anti-corruption layer**: each `infrastructure/*.repositories.ts` maps the backend JSON into the frontend model.
   The UI never sees DTOs, so a backend rename is fixed in one place.
 - **Injection by port**: `core/providers.ts` binds the HTTP or the demo adapter through `useMock`, without touching screens.
-- **Strategy pattern for reports**: screens build a neutral `ReportDocument` and the PDF and Excel renderers draw it.
+- **Strategy pattern for reports**: screens build a neutral `ReportDocument` and the PDF, Excel and JPG renderers draw it.
 - **Performance**: lazy routes, and heavy libraries (jsPDF, ExcelJS) are loaded only when exporting.
 
 ## Project structure
@@ -158,7 +144,7 @@ src/app
     ├── sales/            domain · infrastructure · pages (register, list)
     ├── factory/          Factory-grade stock and shrinkage
     ├── partners/         Suppliers, buyers and factories
-    ├── reports/          application (document, PDF, Excel) · pages
+    ├── reports/          application (document, PDF, Excel, JPG) · pages
     └── company/          Company data and logo
 ```
 
@@ -186,7 +172,7 @@ There are only two environments in `src/environments/`, matching the backend pro
 | `apiUrl`         | `http://localhost:8080/api/v1` | `/api/v1`  | API base URL (version 1)               |
 | `endpoints`      | `/purchases`, `/sales`, …      | same       | Path of each context, below `apiUrl`   |
 | `useMock`        | `false`                        | `false`    | `true` = demo mode without a backend   |
-| `googleClientId` | `''`                           | `''`       | Google Client ID (empty = demo button) |
+| `googleClientId` | project client ID              | same       | Google Client ID (empty = demo button) |
 
 Repositories never hard-code URLs: they call `endpointUrl('purchases')` (`src/app/core/config/api.ts`).
 
@@ -219,8 +205,8 @@ The image is built in two stages: Node compiles (and runs the tests) and **Nginx
 forwards `/api/` to the backend, so the browser talks to a single origin and no CORS is needed.
 
 ```bash
-docker build -t agropesa-frontend:1.2.0 .
-docker run -p 4200:80 -e BACKEND_URL=http://host.docker.internal:8080 agropesa-frontend:1.2.0
+docker build -t agropesa-frontend:1.0.0 .
+docker run -p 4200:80 -e BACKEND_URL=http://host.docker.internal:8080 agropesa-frontend:1.0.0
 # or
 docker compose up --build
 ```

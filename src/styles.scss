@@ -93,6 +93,11 @@ a {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* Row buttons of a table: kept on one line and aligned with the numeric columns. */
+.row-actions {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
 
 /* ===== Cards ===== */
 .card {
@@ -417,10 +422,6 @@ textarea.input {
   background: var(--yellow-100);
   color: #6b5000;
   font-size: 14px;
-}
-.alert--error {
-  background: var(--red-100);
-  color: var(--red-600);
 }
 .loading {
   display: inline-block;

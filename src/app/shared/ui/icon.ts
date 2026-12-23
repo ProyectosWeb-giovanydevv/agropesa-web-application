@@ -27,9 +27,6 @@ const ROUTES = {
   edit: 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z',
   deactivate: 'M18.36 6.64A9 9 0 1 1 5.64 6.64M12 2v10',
   check: 'M20 6 9 17l-5-5',
-  trash:
-    'M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6',
-  calendar: 'M3 5h18v16H3zM16 3v4M8 3v4M3 10h18',
 } as const;
 
 /** Names of the available icons. */

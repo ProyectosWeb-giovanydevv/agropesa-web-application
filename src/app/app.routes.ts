@@ -71,6 +71,12 @@ export const routes: Routes = [
           import('./features/sales/pages/register-sale.page').then((m) => m.RegisterSalePage),
       },
       {
+        path: 'sales/:id/edit',
+        title: 'Corregir venta',
+        loadComponent: () =>
+          import('./features/sales/pages/register-sale.page').then((m) => m.RegisterSalePage),
+      },
+      {
         path: 'sales',
         title: 'Ventas',
         loadComponent: () =>
@@ -87,6 +93,13 @@ export const routes: Routes = [
         data: { mode: 'factory' },
         loadComponent: () =>
           import('./features/sales/pages/sale-list.page').then((m) => m.SaleListPage),
+      },
+      {
+        path: 'factory/sales/:id/edit',
+        title: 'Corregir venta a fábrica',
+        data: { mode: 'factory' },
+        loadComponent: () =>
+          import('./features/sales/pages/register-sale.page').then((m) => m.RegisterSalePage),
       },
       {
         path: 'factories',
