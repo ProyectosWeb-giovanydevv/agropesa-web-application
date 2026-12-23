@@ -9,7 +9,7 @@ export const environment: Environment = {
   production: false,
   apiUrl: 'http://localhost:8080/api/v1',
   useMock: false,
-  googleClientId: '',
+  googleClientId: '436854976303-cptcqiakh3jmff8obrc3f2evfusqokoo.apps.googleusercontent.com',
   endpoints: {
     auth: '/auth',
     company: '/company',

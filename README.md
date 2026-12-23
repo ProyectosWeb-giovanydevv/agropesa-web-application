@@ -172,7 +172,7 @@ There are only two environments in `src/environments/`, matching the backend pro
 | `apiUrl`         | `http://localhost:8080/api/v1` | `/api/v1`  | API base URL (version 1)               |
 | `endpoints`      | `/purchases`, `/sales`, …      | same       | Path of each context, below `apiUrl`   |
 | `useMock`        | `false`                        | `false`    | `true` = demo mode without a backend   |
-| `googleClientId` | `''`                           | `''`       | Google Client ID (empty = demo button) |
+| `googleClientId` | project client ID              | same       | Google Client ID (empty = demo button) |
 
 Repositories never hard-code URLs: they call `endpointUrl('purchases')` (`src/app/core/config/api.ts`).
 

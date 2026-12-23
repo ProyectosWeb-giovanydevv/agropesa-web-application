@@ -10,7 +10,7 @@ export const environment: Environment = {
   // put its real URL here, for example 'https://api.your-domain.pe/api/v1'.
   apiUrl: '/api/v1',
   useMock: false,
-  googleClientId: '',
+  googleClientId: '436854976303-cptcqiakh3jmff8obrc3f2evfusqokoo.apps.googleusercontent.com',
   endpoints: {
     auth: '/auth',
     company: '/company',

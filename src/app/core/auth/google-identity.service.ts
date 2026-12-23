@@ -36,9 +36,9 @@ const URL_SCRIPT = 'https://accounts.google.com/gsi/client';
 export class GoogleIdentityService {
   private scriptLoad: Promise<GoogleAccountsId> | null = null;
 
-  /** true when a Client ID is configured; otherwise the button works in demo mode. */
+  /** true with a real backend and a Client ID; otherwise the button works in demo mode. */
   get configured(): boolean {
-    return environment.googleClientId.length > 0;
+    return !environment.useMock && environment.googleClientId.length > 0;
   }
 
   async renderButton(element: HTMLElement, onToken: (idToken: string) => void): Promise<void> {
