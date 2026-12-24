@@ -29,6 +29,11 @@ import {
   SupplierHttpRepository,
   SupplierMockRepository,
 } from '../features/purchases/infrastructure/supplier.repositories';
+import { AdminRepository } from '../features/admin/domain/admin';
+import {
+  AdminHttpRepository,
+  AdminMockRepository,
+} from '../features/admin/infrastructure/admin.repositories';
 import { BuyerRepository } from '../features/sales/domain/buyer';
 import { SaleRepository } from '../features/sales/domain/sale';
 import {
@@ -57,6 +62,7 @@ function adapter<T>(
 export const DATA_PROVIDERS: Provider[] = [
   adapter(AuthGateway, AuthHttpGateway, AuthMockGateway),
   adapter(CompanyRepository, CompanyHttpRepository, CompanyMockRepository),
+  adapter(AdminRepository, AdminHttpRepository, AdminMockRepository),
   adapter(CatalogRepository, CatalogHttpRepository, CatalogMockRepository),
   adapter(SupplierRepository, SupplierHttpRepository, SupplierMockRepository),
   adapter(PurchaseRepository, PurchaseHttpRepository, PurchaseMockRepository),

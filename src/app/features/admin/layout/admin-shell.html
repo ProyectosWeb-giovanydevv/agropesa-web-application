@@ -1,0 +1,81 @@
+<div class="admin" [class.admin--menu-open]="menuOpen()">
+  <aside class="admin-menu" aria-label="Menú de administración">
+    <div class="admin-menu__brand">
+      <app-brand-logo [size]="38" />
+      <div>
+        <div class="admin-menu__name">{{ app.name }}</div>
+        <div class="admin-menu__area">Administración</div>
+      </div>
+    </div>
+
+    <nav class="admin-menu__nav">
+      <a
+        class="admin-menu__item"
+        routerLink="/admin/requests"
+        routerLinkActive="admin-menu__item--active"
+        (click)="closeMenu()"
+      >
+        <app-icon name="clock" />
+        <span>Solicitudes</span>
+        @if (store.summary()?.pendingCompanies; as pending) {
+          <span class="admin-menu__badge" [attr.aria-label]="pending + ' pendientes'">{{
+            pending
+          }}</span>
+        }
+      </a>
+      <a
+        class="admin-menu__item"
+        routerLink="/admin/companies"
+        routerLinkActive="admin-menu__item--active"
+        (click)="closeMenu()"
+      >
+        <app-icon name="company" />
+        <span>Empresas</span>
+      </a>
+      <a
+        class="admin-menu__item"
+        routerLink="/admin/users"
+        routerLinkActive="admin-menu__item--active"
+        (click)="closeMenu()"
+      >
+        <app-icon name="farmer" />
+        <span>Usuarios</span>
+      </a>
+    </nav>
+
+    <div class="admin-menu__footer">
+      <div class="admin-menu__user">
+        <strong>Superadministrador</strong>
+        <span>{{ auth.user()?.email }}</span>
+      </div>
+      <a class="admin-menu__item" routerLink="/change-password">
+        <app-icon name="lock" />
+        <span>Cambiar contraseña</span>
+      </a>
+      <button type="button" class="admin-menu__item" (click)="auth.logout()">
+        <app-icon name="exit" />
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="admin__overlay" (click)="closeMenu()" aria-hidden="true"></div>
+
+  <div class="admin__content">
+    <header class="admin__bar">
+      <button
+        type="button"
+        class="btn btn--secondary btn--icon"
+        (click)="menuOpen.set(true)"
+        aria-label="Abrir menú"
+      >
+        <app-icon name="menu" />
+      </button>
+      <app-brand-logo [size]="28" />
+      <strong>Administración</strong>
+    </header>
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+</div>

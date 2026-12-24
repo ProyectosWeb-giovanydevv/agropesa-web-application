@@ -20,10 +20,12 @@ export interface Environment {
 
 /** One path per backend context (see the backend API.md). */
 export interface ApiEndpoints {
-  /** Login, sign-up and Google. */
+  /** Login, sign-up, Google and password. */
   readonly auth: string;
   /** Company data and logo. */
   readonly company: string;
+  /** Administration of the platform. */
+  readonly admin: string;
   /** Catalog: products and their grades. */
   readonly products: string;
   /** Price history of each grade. */
