@@ -3,7 +3,7 @@
 services:
   frontend:
     build: .
-    image: agropesa-frontend:1.0.0
+    image: agropesa-frontend:1.0.1
     ports:
       - "4200:80"
     environment:

@@ -1,0 +1,14 @@
+# Cloudflare Pages headers. index.html and the app routes keep the Pages default
+# (Cache-Control: public, max-age=0, must-revalidate), so a new release is seen at once.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Hashed files. One day and not "immutable": Pages answers a missing file with index.html (200),
+# and a long cache could keep that wrong answer in the browser after a rollback.
+/*.js
+  Cache-Control: public, max-age=86400
+
+/*.css
+  Cache-Control: public, max-age=86400

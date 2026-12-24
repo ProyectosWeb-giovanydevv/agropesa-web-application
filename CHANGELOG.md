@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-24
+
+### Added
+
+- **Cloudflare Pages support**: `_redirects` for the Angular routes and `_headers` with security and cache headers.
+- **Cloudflare Pages deployment guide** in the README.
+
+### Changed
+
+- The production API URL is now the absolute URL of the backend server, because the application is hosted separately on
+  Cloudflare Pages. The Docker image needs `apiUrl` set back to `/api/v1` to use the Nginx proxy.
+
 ## [1.0.0] - 2026-12-22
 
 First public release of the AgroPesa web application: purchases with weighings, sales, factory shrinkage and reports
@@ -79,4 +91,5 @@ for fruit traders. The user interface is in Spanish.
   to GitHub Container Registry. Dependabot keeps dependencies up to date.
 - **Code quality** with ESLint (including accessibility rules), Prettier, strict TypeScript and Vitest unit tests.
 
+[1.0.1]: https://github.com/ProyectosWeb-giovanydevv/agropesa-web-application/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ProyectosWeb-giovanydevv/agropesa-web-application/releases/tag/v1.0.0
