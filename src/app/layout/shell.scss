@@ -154,6 +154,14 @@
 }
 .content {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.content main {
+  flex: 1;
+}
+.content__legal {
+  padding: 0 16px 20px;
 }
 .bar-mobile {
   display: none;

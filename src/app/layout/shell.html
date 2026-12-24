@@ -81,6 +81,12 @@
           <span>{{ auth.user()?.name }}</span>
         </div>
       </div>
+      @if (auth.user()?.hasPassword) {
+        <a class="sidebar__item" routerLink="/change-password" (click)="closeMenu()">
+          <app-icon name="lock" />
+          <span>Cambiar contraseña</span>
+        </a>
+      }
       <button type="button" class="sidebar__item sidebar__exit" (click)="auth.logout()">
         <app-icon name="exit" />
         <span>Cerrar sesión</span>
@@ -111,5 +117,6 @@
     <main>
       <router-outlet />
     </main>
+    <app-legal-links class="content__legal" />
   </div>
 </div>

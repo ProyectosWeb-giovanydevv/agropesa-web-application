@@ -9,6 +9,7 @@ import { CompanyStore } from '../core/company/company.store';
 import { environment } from '../../environments/environment';
 import { Icon, IconName } from '../shared/ui/icon';
 import { BrandLogo } from '../shared/ui/brand-logo';
+import { LegalLinks } from '../shared/ui/legal-links';
 
 interface MenuItem {
   readonly route: string;
@@ -27,7 +28,15 @@ interface MenuGroup {
 /** Authenticated layout: collapsible sidebar navigation plus the routed content. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, Icon, BrandLogo],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    NgTemplateOutlet,
+    Icon,
+    BrandLogo,
+    LegalLinks,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
@@ -117,6 +126,7 @@ export class Shell implements OnInit {
   }
 
   ngOnInit(): void {
+    this.companyStore.reset();
     void this.companyStore.load();
   }
 
