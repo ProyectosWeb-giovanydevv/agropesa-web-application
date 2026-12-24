@@ -2,15 +2,34 @@ import { endpointUrl } from '../config/api';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { logoFormData } from '../http/files';
 import { AuthGateway } from './auth.gateway';
-import { LoginCredentials, SignUpData, Session } from './auth.models';
+import {
+  AccountRole,
+  CompanyStatus,
+  LoginCredentials,
+  SignInResult,
+  SignUpData,
+  Session,
+} from './auth.models';
 
 /** Session returned by the backend. Mapped here (anti-corruption layer). */
 interface SessionDto {
-  readonly token: string;
-  readonly user: { readonly id: string; readonly name: string; readonly email: string };
-  readonly company?: { readonly profileComplete?: boolean } | null;
+  /** null when the company waits for approval. */
+  readonly token: string | null;
+  readonly user: {
+    readonly id: string;
+    readonly name: string;
+    readonly email: string;
+    readonly role: AccountRole;
+    readonly hasPassword: boolean;
+    readonly mustChangePassword: boolean;
+    readonly termsVersion: string | null;
+  };
+  readonly company: {
+    readonly companyName: string;
+    readonly profileComplete: boolean;
+    readonly status: CompanyStatus;
+  } | null;
 }
 
 /** Maps the backend authentication response into the app {@link Session}. */
@@ -18,11 +37,20 @@ export function sessionFromDto(dto: SessionDto): Session {
   if (!dto.token || !dto.user) {
     throw new Error('Respuesta de autenticación inválida del servidor.');
   }
+  const { id, name, email, role, hasPassword, mustChangePassword, termsVersion } = dto.user;
   return {
     token: dto.token,
-    user: { id: dto.user.id, name: dto.user.name, email: dto.user.email },
+    user: { id, name, email, role, hasPassword, mustChangePassword, termsVersion },
+    company: dto.company && { name: dto.company.companyName, status: dto.company.status },
     profileComplete: dto.company?.profileComplete ?? true,
   };
+}
+
+/** Maps a sign-up or Google response: without a token, the company waits for approval. */
+export function signInResultFromDto(dto: SessionDto): SignInResult {
+  return dto.token
+    ? { status: 'SIGNED_IN', session: sessionFromDto(dto) }
+    : { status: 'PENDING', companyName: dto.company?.companyName ?? null };
 }
 
 /** Maps the sign-up form data into the backend sign-up request body. */
@@ -35,6 +63,7 @@ export function signUpToDto(d: SignUpData): unknown {
     ruc: d.company.ruc,
     phone: d.company.phone,
     address: null,
+    acceptTerms: d.acceptTerms,
   };
 }
 
@@ -51,31 +80,23 @@ export class AuthHttpGateway extends AuthGateway {
     return sessionFromDto(dto);
   }
 
-  async register(data: SignUpData): Promise<Session> {
-    const session = sessionFromDto(
+  async register(data: SignUpData): Promise<SignInResult> {
+    return signInResultFromDto(
       await firstValueFrom(this.http.post<SessionDto>(`${this.url}/register`, signUpToDto(data))),
     );
-    // The logo is sent separately (multipart). If it fails the account already exists: it can be uploaded later in My company.
-    if (data.company.logo) {
-      try {
-        await firstValueFrom(
-          this.http.put<void>(
-            `${endpointUrl('company')}/logo`,
-            await logoFormData(data.company.logo),
-            {
-              headers: { Authorization: `Bearer ${session.token}` },
-            },
-          ),
-        );
-      } catch {
-        /* does not block the sign-up */
-      }
-    }
-    return session;
   }
 
-  async loginWithGoogle(idToken: string): Promise<Session> {
-    const dto = await firstValueFrom(this.http.post<SessionDto>(`${this.url}/google`, { idToken }));
-    return sessionFromDto(dto);
+  async loginWithGoogle(idToken: string, acceptTerms: boolean): Promise<SignInResult> {
+    return signInResultFromDto(
+      await firstValueFrom(
+        this.http.post<SessionDto>(`${this.url}/google`, { idToken, acceptTerms }),
+      ),
+    );
+  }
+
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await firstValueFrom(
+      this.http.patch<void>(`${this.url}/me/password`, { currentPassword, newPassword }),
+    );
   }
 }

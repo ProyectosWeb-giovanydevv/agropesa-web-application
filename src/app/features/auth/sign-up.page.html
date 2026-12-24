@@ -73,20 +73,22 @@
             }
           </label>
         </div>
+        <p class="field__help auth__help">
+          Podrás subir tu logo en «Mi empresa» cuando activemos tu cuenta.
+        </p>
+
         <div class="field">
-          <span class="field__label">Logo (opcional)</span>
-          <div class="logo-load">
-            @if (logo(); as l) {
-              <img [src]="l" alt="Vista previa del logo" />
-            } @else {
-              <div class="logo-load__empty">Logo</div>
-            }
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              (change)="chooseLogo($event)"
-            />
-          </div>
+          <label class="check check--top">
+            <input type="checkbox" formControlName="acceptTerms" />
+            <span>
+              Acepto los
+              <a routerLink="/terms" target="_blank">Términos y Condiciones</a> y la
+              <a routerLink="/privacy" target="_blank">Política de Privacidad</a>
+            </span>
+          </label>
+          @if (form.controls.acceptTerms.touched && form.controls.acceptTerms.invalid) {
+            <small class="field__error">Debes aceptarlos para crear tu cuenta.</small>
+          }
         </div>
 
         <button class="btn btn--primary btn--block" type="submit" [disabled]="sending()">
@@ -98,9 +100,10 @@
       </form>
 
       <div class="auth__o">o</div>
-      <app-google-button (token)="withGoogle($event)" />
+      <app-google-sign-in [acceptTerms]="form.controls.acceptTerms.value" />
 
       <p class="auth__footer">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+      <app-legal-links class="auth__legal" />
     </div>
   </section>
 </div>

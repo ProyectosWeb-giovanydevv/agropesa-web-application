@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { toAppError } from '../http/api-error';
+import { isAccountAccessError, toAppError } from '../http/api-error';
 
 /** Visual style of a toast notification. */
 export type ToastType = 'success' | 'error' | 'info';
@@ -26,8 +26,10 @@ export class ToastService {
     this.show('info', message);
   }
 
+  /** Shows the message of an error, unless a full screen already explains it. */
   error(error: unknown): void {
-    this.show('error', toAppError(error).message, 6000);
+    const appError = toAppError(error);
+    if (!isAccountAccessError(appError)) this.show('error', appError.message, 6000);
   }
 
   close(id: number): void {
