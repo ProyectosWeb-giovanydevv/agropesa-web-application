@@ -1,23 +1,23 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { APP_INFO } from '../../core/app-info';
 import { AuthStore } from '../../core/auth/auth.store';
 import { ToastService } from '../../core/ui/toast.service';
 import { BrandLogo } from '../../shared/ui/brand-logo';
-import { GoogleButton } from './google-button';
+import { LegalLinks } from '../../shared/ui/legal-links';
+import { GoogleSignIn } from './google-sign-in';
 
 /** Login screen: e-mail/password or Google sign-in. */
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink, BrandLogo, GoogleButton],
+  imports: [ReactiveFormsModule, RouterLink, BrandLogo, GoogleSignIn, LegalLinks],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './auth.scss',
   templateUrl: './login.page.html',
 })
 export class LoginPage {
   private readonly auth = inject(AuthStore);
-  private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   protected readonly app = APP_INFO;
   protected readonly sending = signal(false);
@@ -32,23 +32,10 @@ export class LoginPage {
       this.form.markAllAsTouched();
       return;
     }
-    await this.run(() => this.auth.login(this.form.getRawValue()));
-  }
-
-  protected async withGoogle(idToken: string): Promise<void> {
-    await this.run(() => this.auth.loginWithGoogle(idToken));
-  }
-
-  private async run(action: () => Promise<void>): Promise<void> {
     this.sending.set(true);
     try {
-      await action();
-      if (this.auth.profileComplete()) {
-        await this.router.navigate(['/home']);
-      } else {
-        await this.router.navigate(['/company']);
-        this.toast.info('Completa los datos de tu empresa para los reportes.');
-      }
+      await this.auth.login(this.form.getRawValue());
+      await this.auth.enter();
     } catch (e) {
       this.toast.error(e);
     } finally {

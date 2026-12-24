@@ -1,0 +1,68 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+.legal-bar {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+}
+.legal-bar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  box-sizing: content-box;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--purple-800);
+  text-decoration: none;
+}
+.legal {
+  max-width: 792px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+.legal__card {
+  padding: clamp(20px, 5vw, 44px);
+  line-height: 1.65;
+  color: var(--gray-700);
+}
+.legal__title {
+  font-size: clamp(24px, 4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--purple-800);
+}
+.legal .legal__date {
+  margin: 6px 0 20px;
+  font-size: 13px;
+  color: var(--gray-500);
+}
+.legal h2 {
+  margin: 28px 0 8px;
+  font-size: 17px;
+  color: var(--purple-800);
+}
+.legal p {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+.legal ul {
+  margin: 0 0 12px;
+  padding-left: 22px;
+  display: grid;
+  gap: 6px;
+}
+.legal li::marker {
+  color: var(--purple-600);
+}
+.legal strong {
+  color: var(--gray-900);
+}
+.legal__nav {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+}

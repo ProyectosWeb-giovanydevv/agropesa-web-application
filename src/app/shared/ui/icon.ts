@@ -27,6 +27,11 @@ const ROUTES = {
   edit: 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z',
   deactivate: 'M18.36 6.64A9 9 0 1 1 5.64 6.64M12 2v10',
   check: 'M20 6 9 17l-5-5',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  key: 'M8 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 12l9-9M16 7l3 3',
+  back: 'M19 12H5M12 19l-7-7 7-7',
+  copy: 'M9 9h12v12H9zM5 15H3V3h12v2',
 } as const;
 
 /** Names of the available icons. */

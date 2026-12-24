@@ -1,4 +1,4 @@
-import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { AbstractControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { isFutureDateTime } from '../domain/dates';
 import { isDocumentValid, isRucValid } from '../domain/documents';
 
@@ -17,6 +17,14 @@ export const documentValidator: ValidatorFn = (c): ValidationErrors | null => {
   const v = text(c);
   return v === '' || isDocumentValid(v) ? null : { document: true };
 };
+
+/** Rules of a new password, the same as in the backend: 8 to 100 characters, a letter and a digit. */
+export const newPasswordValidators: ValidatorFn[] = [
+  Validators.required,
+  Validators.minLength(8),
+  Validators.maxLength(100),
+  Validators.pattern(/^(?=.*[A-Za-zÁÉÍÓÚáéíóúÑñ])(?=.*\d).+$/),
+];
 
 /** Date-time (yyyy-MM-ddTHH:mm) that must not be later than the current moment. */
 export const notFutureDateTimeValidator: ValidatorFn = (c): ValidationErrors | null => {

@@ -275,6 +275,17 @@ textarea.input {
   height: 18px;
   accent-color: var(--purple-700);
 }
+/* Long label: the box stays next to the first line. */
+.check--top {
+  align-items: flex-start;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-700);
+}
+.check--top input {
+  flex-shrink: 0;
+  margin: 1px 0 0;
+}
 .segmented {
   display: inline-flex;
   background: var(--gray-100);
@@ -446,6 +457,9 @@ dialog.modal {
   width: min(920px, calc(100vw - 24px));
   max-height: calc(100vh - 32px);
   box-shadow: var(--shadow-2);
+}
+dialog.modal--sm {
+  width: min(480px, calc(100vw - 24px));
 }
 dialog.modal::backdrop {
   background: rgb(42 15 61 / 45%);

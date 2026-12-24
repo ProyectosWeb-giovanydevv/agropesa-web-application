@@ -7,7 +7,7 @@
 **Purchases with weighings, sales, factory shrinkage and reports for fruit traders.**
 Every weighing recorded, every sol accounted for.
 
-![Version](https://img.shields.io/badge/version-1.0.1-4f1f70)
+![Version](https://img.shields.io/badge/version-1.1.0-4f1f70)
 ![Angular](https://img.shields.io/badge/Angular-22-dd0031?logo=angular&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6%20strict-3178c6?logo=typescript&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-Vitest-6e9f18?logo=vitest&logoColor=white)
@@ -25,13 +25,15 @@ Every weighing recorded, every sol accounted for.
 4. [Architecture](#architecture)
 5. [Project structure](#project-structure)
 6. [Getting started](#getting-started)
-7. [Configuration](#configuration)
-8. [Testing and quality](#testing-and-quality)
-9. [Deployment](#deployment)
-10. [Business glossary](#business-glossary)
-11. [Conventions](#conventions)
-12. [Roadmap](#roadmap)
-13. [License](#license)
+7. [Accounts and administration](#accounts-and-administration)
+8. [Owner data and legal texts](#owner-data-and-legal-texts)
+9. [Configuration](#configuration)
+10. [Testing and quality](#testing-and-quality)
+11. [Deployment](#deployment)
+12. [Business glossary](#business-glossary)
+13. [Conventions](#conventions)
+14. [Roadmap](#roadmap)
+15. [License](#license)
 
 ## The problem
 
@@ -59,7 +61,9 @@ AgroPesa digitises that process end to end. It started with passion fruit and is
 | **Factory**                        | Factory-grade stock, factory sales comparing **kg stored vs. kg sold**, an optional **carry-over** (kilos that did not fit in the truck: back to stock for the next delivery, not shrinkage), shrinkage = stored − sold − carry-over in kg and %, **days since the first pick-up**, shrinkage chart per dispatch. |
 | **Reports**                        | PDF, Excel and JPG with the company logo and brand colours: purchases with weighings, purchase summary (containers and average kg per container), sales, factory and shrinkage. Quick or custom periods.                                                                                                          |
 | **My company**                     | Business name, RUC, phone, address and logo printed on every report.                                                                                                                                                                                                                                              |
-| **Access**                         | E-mail and password, or **Google**.                                                                                                                                                                                                                                                                               |
+| **Access**                         | E-mail and password, or **Google**. New companies wait for the approval of the platform administrator. Password change, mandatory with a temporary password.                                                                                                                                                      |
+| **Administration**                 | Only for the platform administrator (`/admin`): approve or reject sign-ups, suspend and reactivate companies, add users, reset passwords, deactivate users.                                                                                                                                                       |
+| **Legal**                          | Public Terms and Conditions (`/terms`) and Privacy Policy (`/privacy`), accepted when signing up.                                                                                                                                                                                                                 |
 
 The whole user interface is in Spanish; the source code, comments and documentation are in English.
 
@@ -70,7 +74,7 @@ The whole user interface is in Spanish; the source code, comments and documentat
 | Framework      | Angular 22 (standalone components, signals, zoneless, `@if/@for` control flow, lazy routes) |
 | Language       | TypeScript 6 in strict mode + `strictTemplates`                                             |
 | Forms          | Typed Reactive Forms                                                                        |
-| HTTP           | `HttpClient` with functional interceptors (JWT and expired session)                         |
+| HTTP           | `HttpClient` with functional interceptors (JWT, expired session and blocked accounts)       |
 | PDF            | jsPDF + jspdf-autotable (lazy loaded)                                                       |
 | Excel          | ExcelJS (lazy loaded)                                                                       |
 | Google sign-in | Google Identity Services                                                                    |
@@ -130,7 +134,7 @@ Key decisions:
 
 ```
 src/app
-├── core/                 Session, interceptors, errors, company, catalog, config, adapter DI
+├── core/                 Session, guards, interceptors, errors, company, catalog, config, legal data, adapter DI
 ├── shared/
 │   ├── domain/           Grade, container, weighing, numbers, dates, ID documents, partner
 │   ├── infrastructure/   Generic partner repositories (HTTP and demo), shared DTOs
@@ -138,7 +142,9 @@ src/app
 │   └── ui/               Icons, weighings editor, price chart, logo, validators
 ├── layout/               Shell with a collapsible sidebar
 └── features/
-    ├── auth/             Login, sign-up, Google button
+    ├── auth/             Login, sign-up, Google, account status, change password
+    ├── admin/            domain · infrastructure · application · layout · pages (requests, companies, users)
+    ├── legal/            Terms and Conditions, Privacy Policy
     ├── home/             Business dashboard
     ├── purchases/        domain · infrastructure · pages (register, list, prices)
     ├── sales/            domain · infrastructure · pages (register, list)
@@ -157,8 +163,32 @@ npm install
 npm start            # http://localhost:4200, connected to the backend on port 8080
 ```
 
-Without a backend, set `useMock: true` in `environment.development.ts` (demo mode): you can sign up and try
-everything, and the data is stored in your browser.
+Without a backend, set `useMock: true` in `environment.development.ts` (demo mode): you can sign up and try the business
+screens, and the data is stored in your browser. There is no sample data: accounts are approved at once, and the
+administration area needs the real backend.
+
+## Accounts and administration
+
+- `role` in the session decides the area: `ADMIN` (user of a company) uses the business screens and `PLATFORM_ADMIN`
+  only `/admin`. The guards are in `core/auth/auth.guard.ts`.
+- The administrator account is created by the **backend** from `PLATFORM_ADMIN_EMAIL` and `PLATFORM_ADMIN_PASSWORD`, and
+  signs in on the same login screen.
+- The 403 codes that stop a whole account are handled in one place, `AuthStore.handleAccessError`: `COMPANY_PENDING`,
+  `COMPANY_SUSPENDED` and `COMPANY_REJECTED` open a full screen, `USER_INACTIVE` signs out, and
+  `PASSWORD_CHANGE_REQUIRED` opens the password change.
+
+## Owner data and legal texts
+
+The legal texts print this data. The RUC and the address are optional: while they are empty, the texts do not mention
+them.
+
+| Data                                | Where                                              |
+| ----------------------------------- | -------------------------------------------------- |
+| Owner name, e-mail, RUC and address | `LEGAL_INFO` in `src/app/core/legal/legal-info.ts` |
+| WhatsApp number                     | `SUPPORT_WHATSAPP` in `src/app/core/app-info.ts`   |
+
+The texts are in `src/app/features/legal/`. They are a **template**: have a lawyer review them. When they change, update
+`TERMS_VERSION` (`legal-info.ts`) and `app.legal.terms-version` in the backend with the same date.
 
 ## Configuration
 
@@ -195,6 +225,7 @@ npm run build          # production build
 
 - Strict TypeScript, `noUnusedLocals`, `noImplicitReturns`, `strictTemplates`, and extended diagnostics treated as **errors**.
 - Business rule tests: totals per grade, rounding, weighing normalisation, filters, shrinkage, days in storage and API mappers.
+- Access tests: route guards, 403 handling, acceptance of the terms, password change and the administration screens.
 - Safe 2-decimal rounding for amounts (`0.1 + 0.2 = 0.3`).
 - Business rules are validated in the form **and** in the domain: no negative kilos, containers or prices; RUC with a
   valid prefix (10, 15, 16, 17, 20) and SUNAT **check digit**; 8-digit DNI; no duplicated documents or names.
@@ -242,8 +273,8 @@ The image is built in two stages: Node compiles (and runs the tests) and **Nginx
 forwards `/api/` to the backend, so the browser talks to a single origin and no CORS is needed.
 
 ```bash
-docker build -t agropesa-frontend:1.0.1 .
-docker run -p 4200:80 -e BACKEND_URL=http://host.docker.internal:8080 agropesa-frontend:1.0.1
+docker build -t agropesa-frontend:1.1.0 .
+docker run -p 4200:80 -e BACKEND_URL=http://host.docker.internal:8080 agropesa-frontend:1.1.0
 # or
 docker compose up --build
 ```
@@ -284,7 +315,7 @@ build; every push to `main` or `v*` tag publishes the image to GitHub Container 
 - Install as a PWA and record purchases **offline** in the field, syncing on return.
 - Advances and balances per farmer (current account).
 - Expense tracking (freight, loaders, containers) to compute the real profit.
-- More fruits and multiple users with roles.
+- More fruits, and roles inside each company.
 - Internationalisation (i18n) to switch the UI language.
 
 ## License

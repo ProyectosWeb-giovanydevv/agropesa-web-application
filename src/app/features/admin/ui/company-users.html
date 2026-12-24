@@ -1,0 +1,101 @@
+<section class="card">
+  <div class="card__title">
+    <h2 class="admin-title">Usuarios</h2>
+    <button type="button" class="btn btn--secondary btn--sm" (click)="openForm()">
+      <app-icon name="plus" [size]="15" /> Agregar usuario
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="empty"><span class="loading"></span></div>
+  } @else if (users().length === 0) {
+    <div class="empty"><strong>Sin usuarios</strong>Agrega el primero para darle acceso.</div>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Acceso</th>
+            <th>Último ingreso</th>
+            <th>Estado</th>
+            <th class="num">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of users(); track u.id) {
+            <tr>
+              <td>
+                <strong>{{ u.name }}</strong>
+              </td>
+              <td>{{ u.email }}</td>
+              <td>{{ u.googleLinked ? 'Google' : 'Correo' }}</td>
+              <td class="nowrap">{{ u.lastLoginAt | relativeDate }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.badge--active]="u.active"
+                  [class.badge--inactive]="!u.active"
+                  >{{ u.active ? 'Activo' : 'Inactivo' }}</span
+                >
+              </td>
+              <td>
+                <div class="actions row-actions">
+                  @if (!u.googleLinked) {
+                    <button
+                      type="button"
+                      class="btn btn--secondary btn--sm"
+                      (click)="resetPassword(u)"
+                    >
+                      Restablecer contraseña
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="btn btn--sm row-main"
+                    [class.btn--danger]="u.active"
+                    [class.btn--success]="!u.active"
+                    (click)="changeStatus(u)"
+                  >
+                    {{ u.active ? 'Desactivar' : 'Activar' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<dialog #formDialog class="modal modal--sm" aria-labelledby="user-form-title">
+  <form [formGroup]="form" (ngSubmit)="add()" novalidate>
+    <div class="modal__header"><h2 id="user-form-title">Agregar usuario</h2></div>
+    <div class="modal__body user-form">
+      <label class="field">
+        <span>Nombre</span>
+        <input class="input" formControlName="name" autocomplete="off" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <small class="field__error">Ingresa el nombre.</small>
+        }
+      </label>
+      <label class="field">
+        <span>Correo</span>
+        <input class="input" type="email" formControlName="email" autocomplete="off" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="field__error">Ingresa un correo válido.</small>
+        }
+      </label>
+      <p class="field__help">Al guardar verás una contraseña temporal para entregarle.</p>
+    </div>
+    <div class="modal__footer">
+      <button type="button" class="btn btn--secondary" (click)="closeForm()">Cancelar</button>
+      <button type="submit" class="btn btn--primary" [disabled]="saving()">Agregar</button>
+    </div>
+  </form>
+</dialog>
+
+<app-action-dialog />
+<app-password-dialog />

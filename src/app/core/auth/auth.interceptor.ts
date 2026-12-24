@@ -5,21 +5,26 @@ import { catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthStore } from './auth.store';
 
-/** Adds the JWT to backend calls and signs out when it expires (401). */
+/**
+ * Adds the JWT to backend calls, signs out when it expires (401) and reacts to the 403 errors that
+ * stop the whole account (company pending, suspended or rejected, inactive user, temporary password).
+ * Sign-in and sign-up calls carry no token, and {@link AuthStore} handles their errors.
+ */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthStore);
   const token = auth.token();
-  const isApi = req.url.startsWith(environment.apiUrl);
-  const isAuth = req.url.startsWith(endpointUrl('auth'));
+  const authUrl = endpointUrl('auth');
+  const isSignIn = req.url.startsWith(authUrl) && !req.url.startsWith(`${authUrl}/me`);
+  const needsSession = req.url.startsWith(environment.apiUrl) && !isSignIn;
   const request =
-    token && isApi && !isAuth
-      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-      : req;
+    token && needsSession ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
 
   return next(request).pipe(
     catchError((error: unknown) => {
-      if (error instanceof HttpErrorResponse && error.status === 401 && isApi && !isAuth) {
-        auth.logout();
+      // Late answers to a session that has already ended are ignored.
+      if (error instanceof HttpErrorResponse && needsSession && token === auth.token()) {
+        if (error.status === 401) auth.logout();
+        else if (error.status === 403) auth.handleAccessError(error);
       }
       return throwError(() => error);
     }),

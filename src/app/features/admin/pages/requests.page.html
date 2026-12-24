@@ -1,0 +1,85 @@
+<div class="page">
+  <app-admin-overview [(text)]="text" />
+
+  <section class="card">
+    <div class="card__title">
+      <div>
+        <h2 class="admin-title">Solicitudes de registro</h2>
+        <p>Nadie entra al sistema hasta que tú lo apruebes.</p>
+      </div>
+    </div>
+
+    @if (page(); as p) {
+      @if (p.content.length === 0) {
+        <div class="empty">
+          @if (text()) {
+            <strong>Sin resultados</strong>Ninguna solicitud coincide con la búsqueda.
+          } @else {
+            <strong>No hay solicitudes pendientes</strong>Las empresas nuevas aparecerán aquí.
+          }
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Empresa</th>
+                <th>RUC</th>
+                <th>Contacto</th>
+                <th>Teléfono</th>
+                <th>Solicitó</th>
+                <th class="num">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of p.content; track c.id) {
+                <tr>
+                  <td>
+                    <strong>{{ c.name }}</strong>
+                  </td>
+                  <td class="nowrap" [class.text-muted]="!c.ruc">{{ c.ruc ?? 'Sin RUC' }}</td>
+                  <td>
+                    {{ c.contactName ?? '—' }}
+                    <span class="cell-sub">{{ c.contactEmail }}</span>
+                  </td>
+                  <td class="nowrap">{{ c.phone ?? '—' }}</td>
+                  <td class="nowrap">{{ c.createdAt | relativeDate }}</td>
+                  <td>
+                    <div class="actions row-actions">
+                      <button
+                        type="button"
+                        class="btn btn--danger btn--sm"
+                        (click)="apply(actions.reject(c, dialog))"
+                      >
+                        Rechazar
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn--primary btn--sm"
+                        (click)="apply(actions.approve(c, dialog))"
+                      >
+                        Aprobar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination [page]="p" (pageChange)="load($event)" />
+      }
+    } @else if (loading()) {
+      <div class="empty"><span class="loading"></span></div>
+    } @else {
+      <div class="empty">
+        <strong>No se pudieron cargar las solicitudes</strong>
+        <button type="button" class="btn btn--secondary btn--sm" (click)="load(0)">
+          Reintentar
+        </button>
+      </div>
+    }
+  </section>
+</div>
+
+<app-action-dialog #dialog />

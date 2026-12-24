@@ -5,6 +5,33 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-24
+
+Requires the backend 1.1.0.
+
+### Added
+
+- **Approval of new companies**: after signing up, the account waits on an "under review" screen until the platform
+  administrator approves it. Suspended and rejected companies see their own screen, with the reason of the rejection.
+- **Administration area** (`/admin`), only for the platform administrator: summary, sign-up requests, companies with
+  search, status filter and pagination, and company detail.
+- **User management** for each company: add users, reset passwords with a temporary password shown only once,
+  deactivate and activate.
+- **Change password** screen, mandatory after signing in with a temporary password and available from the side menu.
+- **Terms and Conditions** and **Privacy Policy** pages, adapted to the Peruvian Law 29733, with the data of the owner in
+  a single file. They are linked from the login, the sign-up and the footer.
+
+### Changed
+
+- Signing up requires accepting the Terms and Conditions and the Privacy Policy, also with a new Google account.
+- The company logo is no longer requested when signing up, because the account has no session until it is approved. It is
+  uploaded in "My company".
+- The 403 errors that stop an account are handled globally instead of showing a message on each screen.
+
+### Fixed
+
+- The company data of the previous session is no longer kept when another user signs in without reloading the page.
+
 ## [1.0.1] - 2026-12-24
 
 ### Added
@@ -91,5 +118,6 @@ for fruit traders. The user interface is in Spanish.
   to GitHub Container Registry. Dependabot keeps dependencies up to date.
 - **Code quality** with ESLint (including accessibility rules), Prettier, strict TypeScript and Vitest unit tests.
 
+[1.1.0]: https://github.com/ProyectosWeb-giovanydevv/agropesa-web-application/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/ProyectosWeb-giovanydevv/agropesa-web-application/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ProyectosWeb-giovanydevv/agropesa-web-application/releases/tag/v1.0.0
