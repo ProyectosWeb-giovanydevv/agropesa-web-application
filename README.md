@@ -7,7 +7,7 @@
 **Purchases with weighings, sales, factory shrinkage and reports for fruit traders.**
 Every weighing recorded, every sol accounted for.
 
-![Version](https://img.shields.io/badge/version-1.0.0-4f1f70)
+![Version](https://img.shields.io/badge/version-1.0.1-4f1f70)
 ![Angular](https://img.shields.io/badge/Angular-22-dd0031?logo=angular&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6%20strict-3178c6?logo=typescript&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-Vitest-6e9f18?logo=vitest&logoColor=white)
@@ -27,7 +27,7 @@ Every weighing recorded, every sol accounted for.
 6. [Getting started](#getting-started)
 7. [Configuration](#configuration)
 8. [Testing and quality](#testing-and-quality)
-9. [Docker and deployment](#docker-and-deployment)
+9. [Deployment](#deployment)
 10. [Business glossary](#business-glossary)
 11. [Conventions](#conventions)
 12. [Roadmap](#roadmap)
@@ -78,7 +78,7 @@ The whole user interface is in Spanish; the source code, comments and documentat
 | Charts         | Hand-written SVG, no dependencies                                                           |
 | Tests          | Vitest (through `ng test`)                                                                  |
 | Quality        | ESLint (angular-eslint) + Prettier, TSDoc on every exported symbol                          |
-| Deployment     | Multi-stage Docker + Nginx · GitHub Actions · GHCR                                          |
+| Deployment     | Cloudflare Pages, or multi-stage Docker + Nginx · GitHub Actions · GHCR                     |
 
 ## Architecture
 
@@ -167,12 +167,12 @@ There are only two environments in `src/environments/`, matching the backend pro
 - `environment.development.ts`: development (`npm start`), pairs with the backend `dev` profile (`application-dev.properties`).
 - `environment.ts`: production (`npm run build`), pairs with the `prod` profile (`application-prod.properties`).
 
-| Key              | Development                    | Production | Description                            |
-| ---------------- | ------------------------------ | ---------- | -------------------------------------- |
-| `apiUrl`         | `http://localhost:8080/api/v1` | `/api/v1`  | API base URL (version 1)               |
-| `endpoints`      | `/purchases`, `/sales`, …      | same       | Path of each context, below `apiUrl`   |
-| `useMock`        | `false`                        | `false`    | `true` = demo mode without a backend   |
-| `googleClientId` | project client ID              | same       | Google Client ID (empty = demo button) |
+| Key              | Development                    | Production                             | Description                            |
+| ---------------- | ------------------------------ | -------------------------------------- | -------------------------------------- |
+| `apiUrl`         | `http://localhost:8080/api/v1` | `https://35-253-2-221.sslip.io/api/v1` | API base URL (version 1)               |
+| `endpoints`      | `/purchases`, `/sales`, …      | same                                   | Path of each context, below `apiUrl`   |
+| `useMock`        | `false`                        | `false`                                | `true` = demo mode without a backend   |
+| `googleClientId` | project client ID              | same                                   | Google Client ID (empty = demo button) |
 
 Repositories never hard-code URLs: they call `endpointUrl('purchases')` (`src/app/core/config/api.ts`).
 
@@ -199,14 +199,51 @@ npm run build          # production build
 - Business rules are validated in the form **and** in the domain: no negative kilos, containers or prices; RUC with a
   valid prefix (10, 15, 16, 17, 20) and SUNAT **check digit**; 8-digit DNI; no duplicated documents or names.
 
-## Docker and deployment
+## Deployment
+
+Production uses **Cloudflare Pages** for this app and a separate server for the backend API
+(`https://35-253-2-221.sslip.io/api/v1`). The Docker image is an alternative.
+
+### Deploying to Cloudflare Pages
+
+1. In the Cloudflare dashboard open **Workers & Pages**, create a **Pages** project (not a Worker) and connect this
+   GitHub repository.
+2. Use these build settings:
+
+   | Setting                | Value                       |
+   | ---------------------- | --------------------------- |
+   | Production branch      | `main`                      |
+   | Framework preset       | `None`                      |
+   | Build command          | `npm run build`             |
+   | Build output directory | `dist/agropesa-web/browser` |
+   | Environment variable   | `NODE_VERSION` = `22.23.4`  |
+
+   Pages installs the dependencies before the build command. Angular needs Node 22.22.3 or a later 22.x version.
+
+3. Deploy and copy the production URL, for example `https://agropesa.pages.dev`.
+4. Add that URL, with `https://` and without a final slash, in two places:
+   - **Backend**: `CORS_ALLOWED_ORIGINS` in its `.env` file, then recreate the container so it takes the change.
+   - **Google Cloud Console**: _Authorised JavaScript origins_ of the OAuth client, for "Continue with Google".
+5. Open an inner page such as `/login`, reload it and sign in, to check the routes, CORS and Google.
+
+Every push to `main` publishes a new version. Other branches get preview URLs, which are different origins: they cannot
+call the API unless they are also added to `CORS_ALLOWED_ORIGINS`.
+
+Two files in `public/` are copied to the output root: `_headers` (security and cache headers) and `_redirects` (Angular
+routes). Pages may log the `_redirects` rule as an "infinite loop" and ignore it. This is harmless: with no `404.html`
+in the output, Pages already answers unknown paths with `index.html`. Do not add a top-level `404.html`.
+
+### Docker and Nginx (alternative)
+
+Before building the image, set `apiUrl` to `/api/v1` in `src/environments/environment.ts`. Otherwise the app calls the
+production API directly and `BACKEND_URL` has no effect.
 
 The image is built in two stages: Node compiles (and runs the tests) and **Nginx** serves the files. Nginx also
 forwards `/api/` to the backend, so the browser talks to a single origin and no CORS is needed.
 
 ```bash
-docker build -t agropesa-frontend:1.0.0 .
-docker run -p 4200:80 -e BACKEND_URL=http://host.docker.internal:8080 agropesa-frontend:1.0.0
+docker build -t agropesa-frontend:1.0.1 .
+docker run -p 4200:80 -e BACKEND_URL=http://host.docker.internal:8080 agropesa-frontend:1.0.1
 # or
 docker compose up --build
 ```
