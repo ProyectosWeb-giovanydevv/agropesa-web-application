@@ -1,0 +1,117 @@
+<div class="page">
+  <app-admin-overview [(text)]="text" />
+
+  <section class="card">
+    <div class="card__title">
+      <div>
+        <h2 class="admin-title">Empresas</h2>
+        <p>Todas las empresas registradas en AgroPesa.</p>
+      </div>
+      <div class="segmented" role="group" aria-label="Filtrar por estado">
+        @for (f of filters; track f.label) {
+          <button
+            type="button"
+            [attr.aria-pressed]="status() === f.status"
+            (click)="status.set(f.status)"
+          >
+            {{ f.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (page(); as p) {
+      @if (p.content.length === 0) {
+        <div class="empty">
+          <strong>Sin resultados</strong>Ninguna empresa coincide con la búsqueda o el filtro.
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Empresa</th>
+                <th>RUC</th>
+                <th class="num">Usuarios</th>
+                <th>Último ingreso</th>
+                <th>Cliente desde</th>
+                <th>Estado</th>
+                <th class="num">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of p.content; track c.id) {
+                <tr>
+                  <td>
+                    <strong>{{ c.name }}</strong>
+                  </td>
+                  <td class="nowrap" [class.text-muted]="!c.ruc">{{ c.ruc ?? 'Sin RUC' }}</td>
+                  <td class="num">{{ c.usersCount }}</td>
+                  <td class="nowrap">{{ c.lastLoginAt | relativeDate }}</td>
+                  <td class="nowrap">
+                    @if (c.status === 'ACTIVE' || c.status === 'SUSPENDED') {
+                      {{ c.approvedAt ?? c.createdAt | shortDate }}
+                    } @else {
+                      —
+                    }
+                  </td>
+                  <td><app-status-badge [status]="c.status" /></td>
+                  <td>
+                    <div class="actions row-actions">
+                      <a
+                        class="btn btn--secondary btn--sm"
+                        [routerLink]="['/admin/companies', c.id]"
+                        >Ver</a
+                      >
+                      @switch (c.status) {
+                        @case ('ACTIVE') {
+                          <button
+                            type="button"
+                            class="btn btn--danger btn--sm row-main"
+                            (click)="apply(actions.suspend(c, dialog))"
+                          >
+                            Suspender
+                          </button>
+                        }
+                        @case ('SUSPENDED') {
+                          <button
+                            type="button"
+                            class="btn btn--primary btn--sm row-main"
+                            (click)="apply(actions.reactivate(c, dialog))"
+                          >
+                            Reactivar
+                          </button>
+                        }
+                        @default {
+                          <button
+                            type="button"
+                            class="btn btn--primary btn--sm row-main"
+                            (click)="apply(actions.approve(c, dialog))"
+                          >
+                            Aprobar
+                          </button>
+                        }
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination [page]="p" (pageChange)="load($event)" />
+      }
+    } @else if (loading()) {
+      <div class="empty"><span class="loading"></span></div>
+    } @else {
+      <div class="empty">
+        <strong>No se pudieron cargar las empresas</strong>
+        <button type="button" class="btn btn--secondary btn--sm" (click)="load(0)">
+          Reintentar
+        </button>
+      </div>
+    }
+  </section>
+</div>
+
+<app-action-dialog #dialog />

@@ -1,9 +1,17 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/auth.guard';
+import {
+  adminGuard,
+  authGuard,
+  blockedGuard,
+  guestGuard,
+  pendingGuard,
+  sessionGuard,
+} from './core/auth/auth.guard';
 
 /**
- * Application routes. Guest-only screens (login, sign-up) and the authenticated shell with
- * every feature screen, lazily loaded.
+ * Application routes. Guest-only screens (login, sign-up), public legal pages, screens about the
+ * state of the account, the administration area, and the authenticated shell with every feature
+ * screen. All of them are lazily loaded.
  */
 export const routes: Routes = [
   {
@@ -17,6 +25,44 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     title: 'Crear cuenta',
     loadComponent: () => import('./features/auth/sign-up.page').then((m) => m.SignUpPage),
+  },
+  {
+    path: 'terms',
+    title: 'Términos y Condiciones',
+    data: { text: 'terms' },
+    loadComponent: () => import('./features/legal/legal.page').then((m) => m.LegalPage),
+  },
+  {
+    path: 'privacy',
+    title: 'Política de Privacidad',
+    data: { text: 'privacy' },
+    loadComponent: () => import('./features/legal/legal.page').then((m) => m.LegalPage),
+  },
+  {
+    path: 'account-pending',
+    canActivate: [pendingGuard],
+    title: 'Cuenta en revisión',
+    loadComponent: () =>
+      import('./features/auth/account-status.page').then((m) => m.AccountStatusPage),
+  },
+  {
+    path: 'account-blocked',
+    canActivate: [blockedGuard],
+    title: 'Cuenta sin acceso',
+    loadComponent: () =>
+      import('./features/auth/account-status.page').then((m) => m.AccountStatusPage),
+  },
+  {
+    path: 'change-password',
+    canActivate: [sessionGuard],
+    title: 'Cambiar contraseña',
+    loadComponent: () =>
+      import('./features/auth/change-password.page').then((m) => m.ChangePasswordPage),
+  },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
   {
     path: '',

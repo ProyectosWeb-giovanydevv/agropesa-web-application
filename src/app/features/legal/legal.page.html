@@ -1,0 +1,41 @@
+<header class="legal-bar">
+  <a class="legal-bar__brand" routerLink="/"><app-brand-logo [size]="32" /> {{ app.name }}</a>
+</header>
+
+<main class="legal">
+  <article class="card legal__card">
+    <h1 class="legal__title">{{ document().title }}</h1>
+    <p class="legal__date">Última actualización: {{ updatedAt }}</p>
+    <p>{{ document().intro }}</p>
+
+    @for (section of document().sections; track section.title) {
+      <section>
+        <h2>{{ $index + 1 }}. {{ section.title }}</h2>
+        @for (block of section.blocks; track $index) {
+          @if (itemsOf(block); as items) {
+            <ul>
+              @for (item of items; track $index) {
+                <li>
+                  @if (item.term) {
+                    <strong>{{ item.term }}:</strong>
+                  }
+                  {{ item.text }}
+                </li>
+              }
+            </ul>
+          } @else {
+            <p>{{ block }}</p>
+          }
+        }
+      </section>
+    }
+  </article>
+
+  <nav class="legal__nav" aria-label="Información legal">
+    @if (text() === 'terms') {
+      <a routerLink="/privacy">Ver la Política de Privacidad</a>
+    } @else {
+      <a routerLink="/terms">Ver los Términos y Condiciones</a>
+    }
+  </nav>
+</main>

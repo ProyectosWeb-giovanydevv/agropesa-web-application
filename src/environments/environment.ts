@@ -14,6 +14,7 @@ export const environment: Environment = {
   endpoints: {
     auth: '/auth',
     company: '/company',
+    admin: '/admin',
     products: '/products',
     grades: '/grades',
     prices: '/prices',

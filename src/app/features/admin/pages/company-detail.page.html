@@ -1,0 +1,109 @@
+<div class="page">
+  <p style="margin: 0 0 12px">
+    <a class="btn btn--secondary btn--sm" routerLink="/admin/companies">
+      <app-icon name="back" [size]="15" /> Empresas
+    </a>
+  </p>
+
+  @if (company(); as c) {
+    <div class="page__header">
+      <div class="title">
+        <h1 class="page__title">{{ c.name }}</h1>
+        <app-status-badge [status]="c.status" />
+      </div>
+      <div class="actions">
+        @switch (c.status) {
+          @case ('ACTIVE') {
+            <button
+              type="button"
+              class="btn btn--danger"
+              (click)="apply(actions.suspend(c, dialog))"
+            >
+              Suspender
+            </button>
+          }
+          @case ('SUSPENDED') {
+            <button
+              type="button"
+              class="btn btn--primary"
+              (click)="apply(actions.reactivate(c, dialog))"
+            >
+              Reactivar
+            </button>
+          }
+          @default {
+            @if (c.status === 'PENDING') {
+              <button
+                type="button"
+                class="btn btn--danger"
+                (click)="apply(actions.reject(c, dialog))"
+              >
+                Rechazar
+              </button>
+            }
+            <button
+              type="button"
+              class="btn btn--primary"
+              (click)="apply(actions.approve(c, dialog))"
+            >
+              Aprobar
+            </button>
+          }
+        }
+      </div>
+    </div>
+
+    <section class="card">
+      <h2 class="admin-title card__title">Datos de la empresa</h2>
+      <dl class="data">
+        <div>
+          <dt>RUC</dt>
+          <dd>{{ c.ruc ?? 'Sin RUC' }}</dd>
+        </div>
+        <div>
+          <dt>Teléfono</dt>
+          <dd>{{ c.phone ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>Dirección</dt>
+          <dd>{{ c.address ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>Contacto</dt>
+          <dd>
+            {{ c.contactName ?? '—' }}
+            <span class="cell-sub">{{ c.contactEmail }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Solicitó</dt>
+          <dd>{{ c.createdAt | dateTime }}</dd>
+        </div>
+        <div>
+          <dt>Aprobada</dt>
+          <dd>{{ (c.approvedAt | dateTime) || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Último ingreso</dt>
+          <dd>{{ c.lastLoginAt | relativeDate }}</dd>
+        </div>
+        @if (c.statusReason) {
+          <div class="wide">
+            <dt>
+              {{ c.status === 'REJECTED' ? 'Motivo del rechazo' : 'Motivo de la suspensión' }}
+            </dt>
+            <dd>{{ c.statusReason }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <div style="margin-top: 16px"><app-company-users [companyId]="c.id" /></div>
+  } @else if (loading()) {
+    <div class="empty"><span class="loading"></span></div>
+  } @else {
+    <div class="card empty"><strong>No se pudo cargar la empresa</strong>Vuelve a la lista.</div>
+  }
+</div>
+
+<app-action-dialog #dialog />

@@ -1,0 +1,38 @@
+<main class="account">
+  <section class="account__card">
+    <div class="account__icon" [class.account__icon--blocked]="!pending()">
+      <app-icon [name]="pending() ? 'clock' : 'lock'" [size]="30" />
+    </div>
+    <h1 class="account__title">{{ title() }}</h1>
+
+    @if (pending()) {
+      <p class="account__text">
+        @if (auth.notice()?.companyName; as company) {
+          Recibimos el registro de <strong>{{ company }}</strong>.
+        } @else {
+          Recibimos el registro de tu empresa.
+        }
+        Te avisaremos cuando el administrador lo apruebe. Mientras tanto no puedes registrar compras
+        ni ventas.
+      </p>
+    } @else {
+      <p class="account__text">{{ detail() }}</p>
+    }
+
+    <div class="account__box">
+      <strong>{{ pending() ? '¿Quieres activarla más rápido?' : '¿Necesitas ayuda?' }}</strong>
+      <span>
+        Escríbenos por WhatsApp al
+        @if (whatsappLink) {
+          <a [href]="whatsappLink" target="_blank" rel="noopener">{{ whatsapp }}</a>
+        } @else {
+          {{ whatsapp }}
+        }
+        indicando el nombre o el RUC de tu empresa.
+      </span>
+    </div>
+
+    <button type="button" class="btn btn--secondary" (click)="auth.logout()">Cerrar sesión</button>
+  </section>
+  <app-legal-links />
+</main>

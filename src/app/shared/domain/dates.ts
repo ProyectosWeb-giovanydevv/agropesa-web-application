@@ -50,6 +50,50 @@ export function formatDateTime(isoDateTime: string): string {
   });
 }
 
+const MONTHS = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'setiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+] as const;
+
+/** Formats a yyyy-MM-dd date as «24 de diciembre de 2026», without time zone shifts. */
+export function formatLongDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return `${day} de ${MONTHS[month - 1]} de ${year}`;
+}
+
+/** Formats an ISO date-time as «4 dic 2026». */
+export function formatShortDate(isoDateTime: string): string {
+  const d = new Date(isoDateTime);
+  return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
+}
+
+const DAY_MS = 86_400_000;
+const RELATIVE_DAYS = 60;
+
+/**
+ * Relative date in Spanish, counted in calendar days: «Hoy, 09:14», «Ayer», «Hace 5 días» and, after
+ * two months (or for a later day), the short date.
+ */
+export function formatRelativeDate(isoDateTime: string, now: Date = new Date()): string {
+  const d = new Date(isoDateTime);
+  const day = (x: Date) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate());
+  const days = (day(now) - day(d)) / DAY_MS;
+  if (days === 0) return `Hoy, ${two(d.getHours())}:${two(d.getMinutes())}`;
+  if (days === 1) return 'Ayer';
+  if (days > 1 && days < RELATIVE_DAYS) return `Hace ${days} días`;
+  return formatShortDate(isoDateTime);
+}
+
 /**
  * Local date-time without a time zone, as the backend expects it (yyyy-MM-ddTHH:mm:ss).
  * The browser runs in the business time zone (Lima), so local time is Lima time.

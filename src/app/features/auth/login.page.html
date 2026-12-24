@@ -49,9 +49,10 @@
       </form>
 
       <div class="auth__o">o</div>
-      <app-google-button (token)="withGoogle($event)" />
+      <app-google-sign-in />
 
       <p class="auth__footer">¿Primera vez? <a routerLink="/sign-up">Crea tu cuenta</a></p>
+      <app-legal-links class="auth__legal" />
     </div>
   </section>
 </div>

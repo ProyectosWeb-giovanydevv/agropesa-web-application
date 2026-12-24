@@ -27,6 +27,13 @@ export class CompanyStore {
     return this.inFlight;
   }
 
+  /** Forgets the company of the previous session, so it is loaded again. */
+  reset(): void {
+    this._company.set(EMPTY_COMPANY);
+    this.loaded = false;
+    this.inFlight = null;
+  }
+
   async save(company: Company): Promise<void> {
     this._company.set(await this.repo.save(company));
     this.loaded = true;

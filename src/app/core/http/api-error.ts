@@ -11,6 +11,20 @@ export class AppError extends Error {
   }
 }
 
+/** 403 codes that open a full screen or sign the user out, so they are not repeated in a toast. */
+const ACCOUNT_ACCESS_CODES: ReadonlySet<string> = new Set([
+  'COMPANY_PENDING',
+  'COMPANY_SUSPENDED',
+  'COMPANY_REJECTED',
+  'USER_INACTIVE',
+  'PASSWORD_CHANGE_REQUIRED',
+]);
+
+/** Whether the error stops the whole account and `AuthStore.handleAccessError` already explains it. */
+export function isAccountAccessError(error: AppError): boolean {
+  return ACCOUNT_ACCESS_CODES.has(error.code);
+}
+
 /** Backend ProblemDetail (RFC 9457) with its own error code and field errors. */
 interface BackendErrorBody {
   readonly message?: unknown;
